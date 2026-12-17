@@ -23,6 +23,7 @@ import AppBottomNav from '../../components/AppBottomNav';
 import GameArtwork from '../../components/GameArtwork';
 import ReferenceHeader from '../../components/ReferenceHeader';
 import ReferenceGameCard from '../../components/ReferenceGameCard';
+import GameHeroIllustration from '../../components/GameHeroIllustration';
 
 import colors from '../../theme/colors';
 import { getGames } from '../../api/gameApi';
@@ -224,10 +225,18 @@ export default function HomeScreen({ navigation }) {
             subtitle="GOOD DAY"
             title={displayName}
             onProfile={() => setProfileModalVisible(true)}
+            right={
+              <Pressable accessibilityRole="button" style={styles.notificationButton} hitSlop={8}>
+                <Text style={styles.notificationIcon}>●</Text>
+              </Pressable>
+            }
           />
 
           <View style={styles.mobileHero}>
             <View style={styles.mobileHeroGlow} />
+            <View style={styles.mobileHeroArt}>
+              <GameHeroIllustration slug={featuredGame?.slug} title={featuredGame?.name} />
+            </View>
             <View style={styles.mobileHeroTop}>
               <Text style={styles.mobileHeroEyebrow}>GAME HUB</Text>
               <Text style={styles.mobileHeroTitle}>
@@ -254,10 +263,10 @@ export default function HomeScreen({ navigation }) {
             <Text style={styles.mobileSectionTitle}>PARTY TOOLS</Text>
             <View style={styles.mobileToolButtons}>
               {[
-                { label: 'Teams', emoji: '👥', tab: 'teams', style: styles.teamsCard },
-                { label: 'Buzzer', emoji: '🚨', tab: 'buzzer', style: styles.buzzerCard },
-                { label: 'Coin toss', emoji: '🪙', tab: 'coin', style: styles.coinCard },
-                { label: 'Turn picker', emoji: '🎯', tab: 'picker', style: styles.pickerCard },
+                { label: 'Teams', emoji: 'T', tab: 'teams', style: styles.teamsCard },
+                { label: 'Buzzer', emoji: 'B', tab: 'buzzer', style: styles.buzzerCard },
+                { label: 'Coin toss', emoji: 'C', tab: 'coin', style: styles.coinCard },
+                { label: 'Turn picker', emoji: 'P', tab: 'picker', style: styles.pickerCard },
               ].map((tool) => (
                 <Pressable
                   key={tool.tab}
@@ -285,6 +294,9 @@ export default function HomeScreen({ navigation }) {
             {featuredGame ? (
               <Pressable onPress={() => openGameActions(featuredGame)}>
               <GlassCard glow="purple" style={styles.mobileFeaturedCard}>
+                <View style={styles.mobileFeaturedArt}>
+                  <GameHeroIllustration slug={featuredGame.slug} title={featuredGame.name} />
+                </View>
                 <View style={styles.mobileFeaturedInfo}>
                   <Text numberOfLines={1} style={styles.mobileFeaturedName}>{featuredGame.name}</Text>
                   <Text numberOfLines={1} style={styles.mobileFeaturedMeta}>
@@ -500,6 +512,9 @@ export default function HomeScreen({ navigation }) {
 
             <Pressable onPress={() => openGameActions(featuredGame)}>
             <GlassCard glow="purple" style={styles.featuredGameCard}>
+              <View style={styles.featuredDesktopArt}>
+                <GameHeroIllustration slug={featuredGame.slug} title={featuredGame.name} />
+              </View>
               <View style={styles.featuredTopRow}>
                 <View style={styles.featuredBadge}>
                   <Text style={styles.featuredBadgeText}>FEATURED GAME</Text>
@@ -743,6 +758,20 @@ export default function HomeScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
+notificationButton: {
+  width: 42,
+  height: 42,
+  borderRadius: 16,
+  backgroundColor: '#25293B',
+  borderWidth: 1,
+  borderColor: 'rgba(255,255,255,0.10)',
+  alignItems: 'center',
+  justifyContent: 'center',
+},
+notificationIcon: {
+  color: '#F17BAA',
+  fontSize: 16,
+},
   
 /* MOBILE LAYOUT */
 mobileContainer: {
@@ -766,6 +795,12 @@ mobileHero: {
   padding: 18,
   overflow: 'hidden',
   justifyContent: 'space-between',
+},
+mobileHeroArt: {
+  position: 'absolute',
+  right: -6,
+  bottom: -5,
+  opacity: 0.96,
 },
 mobileHeroGlow: {
   position: 'absolute',
@@ -884,9 +919,18 @@ mobileSectionHeading: {
 mobileFeaturedCard: {
   padding: 15,
   gap: 10,
+  minHeight: 178,
+  overflow: 'hidden',
+},
+mobileFeaturedArt: {
+  position: 'absolute',
+  right: -10,
+  bottom: -5,
+  opacity: 0.92,
 },
 mobileFeaturedInfo: {
   gap: 4,
+  maxWidth: '68%',
 },
 mobileFeaturedName: {
   color: '#F8F7FF',
@@ -1164,6 +1208,14 @@ spotlightSection: {
 },
 featuredGameCard: {
   padding: 22,
+  position: 'relative',
+  overflow: 'hidden',
+},
+featuredDesktopArt: {
+  position: 'absolute',
+  right: 28,
+  bottom: 18,
+  opacity: 0.95,
 },
 featuredTopRow: {
   flexDirection: 'row',
