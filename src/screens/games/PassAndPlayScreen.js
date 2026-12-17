@@ -21,6 +21,7 @@ import { useToast } from '../../context/ToastContext';
 import { getApiErrorMessage } from '../../api/apiUtils';
 import { saveOfflineMatch } from '../../api/matchApi';
 import LeaveGameModal from '../../components/LeaveGameModal';
+import ReferenceHeader from '../../components/ReferenceHeader';
 
 const MAX_PLAYERS = 15;
 
@@ -503,8 +504,12 @@ export default function PassAndPlayScreen({ navigation, route }) {
     return (
       <Screen>
         <ScrollView contentContainerStyle={styles.container}>
-          <Text style={styles.eyebrow}>PASS & PLAY</Text>
-          <Text style={styles.title}>{isFishpond ? 'Fishpond' : 'Deception Around Us'}</Text>
+          <ReferenceHeader
+            title={isFishpond ? 'Fishpond' : 'Deception Around Us'}
+            subtitle="PASS & PLAY"
+            onBack={() => navigation.goBack()}
+            compact
+          />
           <GlassCard style={styles.panel}>
             <Text style={styles.sectionTitle}>PLAYER NAMES</Text>
             <Text style={styles.body}>
@@ -548,7 +553,6 @@ export default function PassAndPlayScreen({ navigation, route }) {
             )}
             <GlassButton title="START LOCAL GAME" onPress={startLocalGame} />
           </GlassCard>
-          <GlassButton title="BACK TO GAME LIBRARY" variant="secondary" onPress={exitLocalGame} />
         </ScrollView>
       </Screen>
     );

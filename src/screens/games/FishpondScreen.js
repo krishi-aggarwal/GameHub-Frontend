@@ -29,6 +29,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { playSfx } from '../../utils/soundEffects';
 import LeaveGameModal from '../../components/LeaveGameModal';
+import ReferenceHeader from '../../components/ReferenceHeader';
 
 const MAX_MESSAGE_LENGTH = 280;
 
@@ -196,6 +197,12 @@ export default function FishpondScreen({ navigation, route }) {
         onConfirm={handleLeaveGame}
       />
       <View style={styles.mobileContainer}>
+        <ReferenceHeader
+          title="Fishpond"
+          subtitle={`ROOM ${roomCode}`}
+          onBack={() => setLeaveVisible(true)}
+          compact
+        />
         {/* POND TOPBAR */}
         <View style={styles.pondHeader}>
           <View>

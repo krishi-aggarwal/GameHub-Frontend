@@ -1,7 +1,18 @@
-import React, { useEffect, useRef } from 'react';
-import { View, StyleSheet, Animated, Dimensions } from 'react-native';
 
-const CONFETTI_COLORS = ['#8B5CF6', '#00F0FF', '#10E775', '#FF2E93', '#FFB800', '#FFFFFF'];
+import React, { useEffect, useRef } from 'react';
+import { View, StyleSheet, Animated } from 'react-native';
+
+const CONFETTI_COLORS = [
+  '#A78BFA',
+  '#38BDF8',
+  '#34D399',
+  '#F472B6',
+  '#FBBF24',
+  '#FFFFFF',
+  '#818CF8',
+  '#FB7185',
+];
+
 const PIECE_COUNT = 32;
 
 export default function ConfettiOverlay({ active, onFinished }) {
@@ -79,10 +90,13 @@ export default function ConfettiOverlay({ active, onFinished }) {
                 left: p.left,
                 width: p.size,
                 height: p.isCircle ? p.size : p.size * 1.6,
-                borderRadius: p.isCircle ? p.size / 2 : 2,
+                borderRadius: p.isCircle ? p.size / 2 : 3,
                 backgroundColor: p.color,
                 opacity: p.animOpacity,
-                transform: [{ translateY: p.animY }, { rotate: spin }],
+                transform: [
+                  { translateY: p.animY },
+                  { rotate: spin },
+                ],
               },
             ]}
           />
@@ -98,8 +112,10 @@ const styles = StyleSheet.create({
     zIndex: 9999,
     overflow: 'hidden',
   },
+
   piece: {
     position: 'absolute',
     top: -30,
+    elevation: 3,
   },
 });

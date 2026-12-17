@@ -30,6 +30,7 @@ import colors from '../../theme/colors';
 import spacing from '../../theme/spacing';
 import LeaveGameModal from '../../components/LeaveGameModal';
 import { leaveRoom } from '../../api/roomApi';
+import ReferenceHeader from '../../components/ReferenceHeader';
 
 export default function ImposterOnlineScreen({ navigation, route }) {
   const roomCode = route?.params?.roomCode;
@@ -107,16 +108,12 @@ export default function ImposterOnlineScreen({ navigation, route }) {
         }}
       />
       <ScrollView contentContainerStyle={styles.container}>
-        <View style={styles.header}>
-          <View>
-            <Text style={styles.kicker}>GUESS THE IMPOSTER · ROOM {roomCode}</Text>
-            <Text style={styles.title}>{game.category}</Text>
-          </View>
-          <Text style={styles.phase}>{game.phase.replace('_', ' ')}</Text>
-          <Pressable onPress={() => setLeaveVisible(true)} style={styles.leaveButton}>
-            <Text style={styles.leaveButtonText}>LEAVE</Text>
-          </Pressable>
-        </View>
+        <ReferenceHeader
+          title={game.category}
+          subtitle={`GUESS THE IMPOSTER · ${game.phase.replace('_', ' ')} · ROOM ${roomCode}`}
+          onBack={() => setLeaveVisible(true)}
+          compact
+        />
 
         {game.phase === 'ROLE_REVEAL' && (
           <GlassCard style={styles.card}>

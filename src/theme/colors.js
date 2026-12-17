@@ -24,9 +24,9 @@ const colors = {
   textDim: '#475569',
 
   // Electric Accents
-  primary: '#8B5CF6',
-  primaryDark: '#6D28D9',
-  primaryGlow: 'rgba(139, 92, 246, 0.35)',
+  primary: '#6976F7',
+  primaryDark: '#5362D8',
+  primaryGlow: 'rgba(105, 118, 247, 0.35)',
 
   neonCyan: '#00F0FF',
   neonCyanGlow: 'rgba(0, 240, 255, 0.3)',

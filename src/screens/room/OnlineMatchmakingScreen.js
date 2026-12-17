@@ -19,6 +19,7 @@ import spacing from '../../theme/spacing';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { supportsPassAndPlay } from '../../utils/gameCatalog';
+import ReferenceHeader from '../../components/ReferenceHeader';
 
 export default function OnlineMatchmakingScreen({ navigation, route }) {
   const [games, setGames] = useState([]);
@@ -93,11 +94,12 @@ export default function OnlineMatchmakingScreen({ navigation, route }) {
   return (
     <Screen>
       <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
-        <Text style={styles.eyebrow}>ONLINE MATCHMAKING</Text>
-        <Text style={styles.title}>Find players</Text>
-        <Text style={styles.subtitle}>
-          Browse open rooms with strangers or friends, or create a room that other players can join.
-        </Text>
+        <ReferenceHeader
+          title="Find players"
+          subtitle="ONLINE MATCHMAKING"
+          onBack={() => navigation.goBack()}
+          compact
+        />
 
         <View style={styles.modeRow}>
           <View style={[styles.modePill, styles.onlinePill]}>
@@ -180,7 +182,6 @@ export default function OnlineMatchmakingScreen({ navigation, route }) {
           </GlassCard>
         )}
 
-        <GlassButton title="BACK TO GAMES" variant="secondary" onPress={() => navigation.goBack()} />
       </ScrollView>
     </Screen>
   );

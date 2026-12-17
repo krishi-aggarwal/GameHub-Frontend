@@ -19,6 +19,7 @@ import { joinRoom } from '../../api/roomApi';
 import { getApiErrorMessage } from '../../api/apiUtils';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import ReferenceHeader from '../../components/ReferenceHeader';
 
 export default function JoinRoomScreen({ navigation }) {
 
@@ -77,22 +78,12 @@ export default function JoinRoomScreen({ navigation }) {
     <Screen>
 
       <View style={styles.container}>
-
-        <View style={styles.header}>
-
-          <Text style={styles.eyebrow}>
-            MULTIPLAYER
-          </Text>
-
-          <Text style={styles.title}>
-            Join Room
-          </Text>
-
-          <Text style={styles.subtitle}>
-            Enter the room code shared by the host.
-          </Text>
-
-        </View>
+        <ReferenceHeader
+          title="Join Room"
+          subtitle="MULTIPLAYER"
+          onBack={() => navigation.goBack()}
+          compact
+        />
 
         <GlassCard style={styles.card}>
 
@@ -124,12 +115,6 @@ export default function JoinRoomScreen({ navigation }) {
             />
           )}
 
-          <GlassButton
-            title="BACK"
-            variant="secondary"
-            onPress={() => navigation.goBack()}
-            disabled={loading}
-          />
 
         </GlassCard>
 

@@ -1,5 +1,13 @@
+
 import React from 'react';
-import { Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import {
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import colors from '../theme/colors';
 import { playSfx } from '../utils/soundEffects';
 
@@ -12,12 +20,14 @@ const ITEMS = [
 
 export default function AppBottomNav({ navigation, active = 'Home' }) {
   const { width } = useWindowDimensions();
+
   if (Platform.OS !== 'web' && width > 760) return null;
 
   return (
     <View style={styles.wrap}>
       {ITEMS.map((item) => {
         const selected = active === item.key;
+
         return (
           <Pressable
             key={item.key}
@@ -33,8 +43,26 @@ export default function AppBottomNav({ navigation, active = 'Home' }) {
               pressed && styles.pressed,
             ]}
           >
-            <Text style={[styles.icon, selected && styles.iconSelected]}>{item.icon}</Text>
-            <Text style={[styles.label, selected && styles.labelSelected]}>{item.label}</Text>
+            <View style={[
+              styles.iconContainer,
+              selected && styles.iconContainerSelected,
+            ]}>
+              <Text style={[
+                styles.icon,
+                selected && styles.iconSelected,
+              ]}>
+                {item.icon}
+              </Text>
+            </View>
+
+            <Text style={[
+              styles.label,
+              selected && styles.labelSelected,
+            ]}>
+              {item.label}
+            </Text>
+
+            {selected && <View style={styles.activeDot} />}
           </Pressable>
         );
       })}
@@ -45,51 +73,97 @@ export default function AppBottomNav({ navigation, active = 'Home' }) {
 const styles = StyleSheet.create({
   wrap: {
     position: 'absolute',
-    left: 12,
-    right: 12,
-    bottom: 8,
-    minHeight: 64,
-    borderRadius: 20,
-    backgroundColor: '#25293B',
+    left: 14,
+    right: 14,
+    bottom: Platform.OS === 'web' ? 12 : 10,
+
+    minHeight: 72,
+    borderRadius: 24,
+
+    backgroundColor: '#20243A',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.11)',
+    borderColor: 'rgba(105, 118, 247, 0.18)',
+
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-around',
-    paddingHorizontal: 8,
-    shadowColor: '#050711',
-    shadowOpacity: 0.5,
+
+    paddingHorizontal: 7,
+    paddingVertical: 7,
+
+    shadowColor: '#080A18',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.38,
     shadowRadius: 18,
-    elevation: 12,
+    elevation: 14,
   },
+
   item: {
-    minWidth: 64,
-    minHeight: 50,
-    borderRadius: 15,
+    flex: 1,
+    height: 58,
+    borderRadius: 18,
+
+    alignItems: 'center',
+    justifyContent: 'center',
+
+    position: 'relative',
+  },
+
+  selected: {
+    backgroundColor: 'rgba(105, 118, 247, 0.16)',
+  },
+
+  pressed: {
+    opacity: 0.72,
+    transform: [{ scale: 0.96 }],
+  },
+
+  iconContainer: {
+    width: 32,
+    height: 30,
+    borderRadius: 11,
+
     alignItems: 'center',
     justifyContent: 'center',
   },
-  selected: {
-    backgroundColor: 'rgba(155,114,242,0.16)',
+
+  iconContainerSelected: {
+    backgroundColor: 'rgba(105, 118, 247, 0.20)',
   },
-  pressed: {
-    opacity: 0.82,
-  },
+
   icon: {
-    color: '#A6A9BA',
-    fontSize: 20,
-    lineHeight: 22,
+    color: '#9298B3',
+    fontSize: 23,
+    lineHeight: 27,
+    fontWeight: '600',
   },
+
   iconSelected: {
-    color: '#9B72F2',
+    color: '#9DA8FF',
   },
+
   label: {
-    color: '#A6A9BA',
+    color: '#9298B3',
     fontFamily: 'Inter-Bold',
-    fontSize: 9,
-    marginTop: 2,
+    fontSize: 10,
+    fontWeight: '600',
+    marginTop: 3,
+    letterSpacing: 0.2,
   },
+
   labelSelected: {
-    color: '#F5F5FA',
+    color: '#E7DEFF',
+    fontWeight: '800',
+  },
+
+  activeDot: {
+    position: 'absolute',
+    bottom: 1,
+
+    width: 4,
+    height: 4,
+    borderRadius: 4,
+
+    backgroundColor: '#A78BFA',
   },
 });

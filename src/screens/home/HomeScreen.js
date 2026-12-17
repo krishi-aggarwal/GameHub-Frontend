@@ -21,6 +21,8 @@ import ConfettiOverlay from '../../components/ConfettiOverlay';
 import GameActionModal from '../../components/GameActionModal';
 import AppBottomNav from '../../components/AppBottomNav';
 import GameArtwork from '../../components/GameArtwork';
+import ReferenceHeader from '../../components/ReferenceHeader';
+import ReferenceGameCard from '../../components/ReferenceGameCard';
 
 import colors from '../../theme/colors';
 import { getGames } from '../../api/gameApi';
@@ -216,44 +218,36 @@ export default function HomeScreen({ navigation }) {
 
       {isCompactMobile ? (
         <View style={[styles.mobileContainer, height < 650 && styles.mobileContainerShort]}>
-          <GamerHudHeader
+          <ReferenceHeader
             user={user}
             compact
-            onOpenProfile={() => setProfileModalVisible(true)}
-            onOpenDecider={() => openDecider('dice')}
+            subtitle="GOOD DAY"
+            title={displayName}
+            onProfile={() => setProfileModalVisible(true)}
           />
 
           <View style={styles.mobileHero}>
-            <View style={styles.heroKickerRow}>
-              <View style={styles.livePulseDot} />
-              <Text style={styles.heroKicker}>MULTIPLAYER ARENA ONLINE</Text>
+            <View style={styles.mobileHeroGlow} />
+            <View style={styles.mobileHeroTop}>
+              <Text style={styles.mobileHeroEyebrow}>GAME HUB</Text>
+              <Text style={styles.mobileHeroTitle}>
+                {featuredGame?.name || 'Choose a game'}
+              </Text>
             </View>
-            <Text numberOfLines={1} style={styles.mobileHeroTitle}>
-              Welcome, <Text style={styles.heroTitleHighlight}>{displayName}</Text>
+            <Text style={styles.mobileHeroDescription}>
+              {featuredGame?.description || 'Browse the GameHub library and start playing.'}
             </Text>
             <Pressable
-              onPress={() => setProfileModalVisible(true)}
-              style={styles.mobileXpRow}
+              onPress={() => featuredGame
+                ? openGameActions(featuredGame)
+                : navigation.navigate('GameCatalog')}
+              style={({ pressed }) => [
+                styles.mobileHeroAction,
+                pressed && styles.cardPressed,
+              ]}
             >
-              <Text numberOfLines={1} style={styles.heroXpLabel}>{rankTitle} · LVL {level}</Text>
-              <Text style={styles.heroXpVal}>{currentLevelXp}/250 XP</Text>
+              <Text style={styles.mobileHeroActionText}>PLAY</Text>
             </Pressable>
-            <View style={styles.mobileHeroButtons}>
-              <GlassButton
-                title="FIND PLAYERS"
-                variant="primary"
-                onPress={() => navigation.navigate('OnlineMatchmaking', { game: featuredGame || undefined })}
-                style={styles.mobileButton}
-                textStyle={styles.mobileButtonText}
-              />
-              <GlassButton
-                title="RECENT GAMES"
-                variant="secondary"
-                onPress={() => navigation.navigate('RecentGames')}
-                style={styles.mobileButton}
-                textStyle={styles.mobileButtonText}
-              />
-            </View>
           </View>
 
           <View style={styles.mobileToolbox}>
@@ -320,6 +314,25 @@ export default function HomeScreen({ navigation }) {
                     />
                   )}
                 </View>
+
+                {!loadingGames && !gamesLoadError && games.length > 0 && (
+                  <View style={styles.mobileYourGames}>
+                    <View style={styles.mobileSectionHeading}>
+                      <Text style={styles.mobileSectionTitle}>YOUR GAMES</Text>
+                      <Pressable onPress={() => navigation.navigate('GameCatalog')}>
+                        <Text style={styles.mobileSeeAll}>View all</Text>
+                      </Pressable>
+                    </View>
+                    {games.slice(0, 3).map((game) => (
+                      <ReferenceGameCard
+                        key={game.gameId || game.slug}
+                        game={game}
+                        onPress={() => openGameActions(game)}
+                        onPlay={() => openGameActions(game)}
+                      />
+                    ))}
+                  </View>
+                )}
               </GlassCard>
               </Pressable>
             ) : (
@@ -367,10 +380,11 @@ export default function HomeScreen({ navigation }) {
           showsVerticalScrollIndicator={false}
         >
         {/* GAMER HUD HEADER */}
-        <GamerHudHeader
+        <ReferenceHeader
           user={user}
-          onOpenProfile={() => setProfileModalVisible(true)}
-          onOpenDecider={() => openDecider('dice')}
+          subtitle="GAMEHUB"
+          title={`Welcome, ${displayName}`}
+          onProfile={() => setProfileModalVisible(true)}
         />
 
         {/* HERO ARENA BANNER */}
@@ -729,670 +743,714 @@ export default function HomeScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  mobileContainer: {
-    flex: 1,
-    width: '100%',
-    maxWidth: 560,
-    alignSelf: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-  },
-  mobileContainerShort: {
-    paddingVertical: 4,
-  },
-  mobileHero: {
-    backgroundColor: '#1E1B4B',
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: '#4338CA',
-    padding: 12,
-  },
-  mobileHeroTitle: {
-    color: colors.text,
-    fontFamily: 'Inter-ExtraBold',
-    fontSize: 19,
-    marginBottom: 5,
-  },
-  mobileXpRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  mobileHeroButtons: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  mobileButton: {
-    flex: 1,
-    minHeight: 40,
-    paddingHorizontal: 6,
-    borderRadius: 10,
-  },
-  mobileButtonText: {
-    fontSize: 10,
-    letterSpacing: 0.2,
-  },
-  mobileToolbox: {
-    gap: 6,
-  },
-  mobileSectionTitle: {
-    color: colors.text,
-    fontFamily: 'Inter-ExtraBold',
-    fontSize: 12,
-    letterSpacing: 0.5,
-  },
-  mobileToolButtons: {
-    flexDirection: 'row',
-    gap: 6,
-  },
-  mobileToolButton: {
-    flex: 1,
-    minWidth: 0,
-    height: 56,
-    borderRadius: 12,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 2,
-    paddingHorizontal: 2,
-  },
-  mobileToolEmoji: {
-    fontSize: 18,
-  },
-  mobileToolLabel: {
-    color: colors.text,
-    fontFamily: 'Inter-Bold',
-    fontSize: 9,
-  },
-  mobileSpotlight: {
-    gap: 6,
-  },
-  mobileSectionHeading: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  mobileFeaturedCard: {
-    padding: 12,
-    gap: 8,
-  },
-  mobileFeaturedInfo: {
-    gap: 2,
-  },
-  mobileFeaturedName: {
-    color: colors.text,
-    fontFamily: 'Inter-ExtraBold',
-    fontSize: 16,
-  },
-  mobileFeaturedMeta: {
-    color: colors.textMuted,
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 10,
-  },
-  mobileFeaturedDescription: {
-    color: colors.textSecondary,
-    fontFamily: 'Inter',
-    fontSize: 10,
-  },
-  mobileFeaturedActions: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  mobileEmptyFeatured: {
-    minHeight: 72,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    padding: 10,
-    backgroundColor: colors.surfaceCard,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 14,
-  },
-  mobileRetryText: {
-    color: colors.neonCyan,
-    fontFamily: 'Inter-Bold',
-    fontSize: 10,
-  },
-  mobileCatalogButton: {
-    minHeight: 44,
-    borderRadius: 12,
-  },
-  mobileLinks: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: 24,
-  },
-  mobileLinkText: {
-    color: colors.neonLime,
-    fontFamily: 'Inter-Bold',
-    fontSize: 9,
-    letterSpacing: 0.3,
-  },
-  container: {
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 48,
-    width: '100%',
-    maxWidth: 760,
-    alignSelf: 'center',
-  },
+  
+/* MOBILE LAYOUT */
+mobileContainer: {
+  flex: 1,
+  width: '100%',
+  maxWidth: 560,
+  alignSelf: 'center',
+  justifyContent: 'space-between',
+  paddingHorizontal: 16,
+  paddingVertical: 10,
+},
+mobileContainerShort: {
+  paddingVertical: 5,
+},
+mobileHero: {
+  minHeight: 184,
+  backgroundColor: '#25284A',
+  borderRadius: 22,
+  borderWidth: 1,
+  borderColor: '#414A84',
+  padding: 18,
+  overflow: 'hidden',
+  justifyContent: 'space-between',
+},
+mobileHeroGlow: {
+  position: 'absolute',
+  width: 210,
+  height: 210,
+  borderRadius: 105,
+  backgroundColor: '#6976F7',
+  opacity: 0.18,
+  right: -70,
+  top: -90,
+},
+mobileHeroTop: {
+  gap: 4,
+},
+mobileHeroEyebrow: {
+  color: '#9DA8FF',
+  fontFamily: 'Inter-Bold',
+  fontSize: 10,
+  letterSpacing: 1.2,
+},
+mobileHeroDescription: {
+  color: '#BEC3D9',
+  fontFamily: 'Inter',
+  fontSize: 12,
+  lineHeight: 18,
+  maxWidth: '72%',
+},
+mobileHeroAction: {
+  width: 96,
+  height: 44,
+  borderRadius: 22,
+  backgroundColor: '#6976F7',
+  alignItems: 'center',
+  justifyContent: 'center',
+},
+mobileHeroActionText: {
+  color: '#FFFFFF',
+  fontFamily: 'Inter-ExtraBold',
+  fontSize: 12,
+  letterSpacing: 0.8,
+},
+mobileHeroTitle: {
+  color: '#F5F3FF',
+  fontFamily: 'Inter-ExtraBold',
+  fontSize: 21,
+  marginBottom: 8,
+},
+mobileXpRow: {
+  flexDirection: 'row',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+  marginBottom: 12,
+},
+mobileHeroButtons: {
+  flexDirection: 'row',
+  gap: 10,
+},
+mobileButton: {
+  flex: 1,
+  minHeight: 44,
+  paddingHorizontal: 8,
+  borderRadius: 13,
+},
+mobileButtonText: {
+  fontSize: 10,
+  letterSpacing: 0.3,
+},
+mobileToolbox: {
+  gap: 9,
+},
+mobileSectionTitle: {
+  color: '#F3F0FF',
+  fontFamily: 'Inter-ExtraBold',
+  fontSize: 13,
+  letterSpacing: 0.6,
+},
+mobileToolButtons: {
+  flexDirection: 'row',
+  gap: 9,
+},
+mobileToolButton: {
+  flex: 1,
+  minWidth: 0,
+  height: 68,
+  borderRadius: 16,
+  borderWidth: 1,
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: 5,
+  paddingHorizontal: 3,
+},
+mobileToolEmoji: {
+  fontSize: 21,
+},
+mobileToolLabel: {
+  color: '#F3F0FF',
+  fontFamily: 'Inter-Bold',
+  fontSize: 10,
+},
+mobileSpotlight: {
+  gap: 9,
+},
+mobileYourGames: {
+  gap: 8,
+},
+mobileSeeAll: {
+  color: '#9DA8FF',
+  fontFamily: 'Inter-Bold',
+  fontSize: 11,
+},
+mobileSectionHeading: {
+  flexDirection: 'row',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+},
+mobileFeaturedCard: {
+  padding: 15,
+  gap: 10,
+},
+mobileFeaturedInfo: {
+  gap: 4,
+},
+mobileFeaturedName: {
+  color: '#F8F7FF',
+  fontFamily: 'Inter-ExtraBold',
+  fontSize: 17,
+},
+mobileFeaturedMeta: {
+  color: '#B7A9F7',
+  fontFamily: 'Inter-SemiBold',
+  fontSize: 11,
+},
+mobileFeaturedDescription: {
+  color: '#B7B6CC',
+  fontFamily: 'Inter',
+  fontSize: 11,
+  lineHeight: 16,
+},
+mobileFeaturedActions: {
+  flexDirection: 'row',
+  gap: 9,
+},
+mobileEmptyFeatured: {
+  minHeight: 85,
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: 9,
+  padding: 12,
+  backgroundColor: '#202039',
+  borderWidth: 1,
+  borderColor: '#393653',
+  borderRadius: 17,
+},
+mobileRetryText: {
+  color: '#8BE9FF',
+  fontFamily: 'Inter-Bold',
+  fontSize: 11,
+},
+mobileCatalogButton: {
+  minHeight: 46,
+  borderRadius: 14,
+},
+mobileLinks: {
+  flexDirection: 'row',
+  justifyContent: 'center',
+  gap: 24,
+},
+mobileLinkText: {
+  color: '#B7A1FF',
+  fontFamily: 'Inter-Bold',
+  fontSize: 10,
+  letterSpacing: 0.3,
+},
 
-  /* HERO BANNER */
-  heroBanner: {
-    backgroundColor: '#1E1B4B',
-    borderRadius: 24,
-    borderWidth: 1.5,
-    borderColor: '#4338CA',
-    padding: 20,
-    marginBottom: 24,
-    position: 'relative',
-    overflow: 'hidden',
-    shadowColor: colors.primary,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
-    shadowRadius: 16,
-    flexDirection: 'row',
-  },
-  heroGlow: {
-    position: 'absolute',
-    top: -50,
-    right: -50,
-    width: 180,
-    height: 180,
-    borderRadius: 90,
-    backgroundColor: 'rgba(139, 92, 246, 0.3)',
-  },
-  heroContent: {
-    flex: 1,
-    zIndex: 2,
-  },
-  heroKickerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginBottom: 6,
-  },
-  livePulseDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: colors.neonLime,
-  },
-  heroKicker: {
-    color: colors.neonCyan,
-    fontFamily: 'Inter-Bold',
-    fontSize: 9,
-    letterSpacing: 1.2,
-  },
-  heroTitle: {
-    color: colors.text,
-    fontFamily: 'Inter-ExtraBold',
-    fontSize: 24,
-    letterSpacing: -0.5,
-    marginBottom: 4,
-  },
-  heroTitleHighlight: {
-    color: colors.neonLime,
-  },
-  heroSubtitle: {
-    color: colors.textSecondary,
-    fontFamily: 'Inter',
-    fontSize: 12,
-    lineHeight: 18,
-    marginBottom: 12,
-  },
-  heroXpBar: {
-    backgroundColor: 'rgba(15, 23, 42, 0.65)',
-    borderRadius: 10,
-    padding: 8,
-    marginBottom: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
-  },
-  heroXpInfo: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 4,
-  },
-  heroXpLabel: {
-    color: colors.neonAmber,
-    fontFamily: 'Inter-Bold',
-    fontSize: 10,
-  },
-  heroXpVal: {
-    color: colors.textMuted,
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 9,
-  },
-  heroXpTrack: {
-    height: 5,
-    borderRadius: 3,
-    backgroundColor: colors.surfaceHighlight,
-    overflow: 'hidden',
-  },
-  heroXpFill: {
-    height: '100%',
-    backgroundColor: colors.neonAmber,
-    borderRadius: 3,
-  },
-  heroButtonsRow: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-  heroMainBtn: {
-    flex: 1,
-  },
-  heroSecBtn: {
-    flex: 1,
-  },
-  heroArtSide: {
-    width: 60,
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
-  },
-  heroBigEmoji: {
-    fontSize: 48,
-  },
-  heroSparkleOne: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-  },
-  heroSparkleTwo: {
-    position: 'absolute',
-    bottom: 4,
-    left: 2,
-  },
-  sparkleText: {
-    fontSize: 16,
-  },
+/* MAIN DESKTOP CONTENT */
+container: {
+  paddingHorizontal: 22,
+  paddingTop: 18,
+  paddingBottom: 55,
+  width: '100%',
+  maxWidth: 1050,
+  alignSelf: 'center',
+},
 
-  /* SECTION HEADINGS */
-  sectionHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'baseline',
-    marginBottom: 12,
-    marginTop: 4,
-  },
-  sectionTitle: {
-    color: colors.text,
-    fontFamily: 'Inter-ExtraBold',
-    fontSize: 15,
-    letterSpacing: 0.5,
-  },
-  sectionMeta: {
-    color: colors.textMuted,
-    fontFamily: 'Inter-Bold',
-    fontSize: 9,
-    letterSpacing: 0.8,
-  },
-  seeAllText: {
-    color: colors.neonCyan,
-    fontFamily: 'Inter-Bold',
-    fontSize: 11,
-  },
+/* HERO */
+heroBanner: {
+  backgroundColor: '#211E43',
+  borderRadius: 26,
+  borderWidth: 1,
+  borderColor: '#484078',
+  padding: 26,
+  marginBottom: 30,
+  position: 'relative',
+  overflow: 'hidden',
+  shadowColor: '#8B5CF6',
+  shadowOffset: { width: 0, height: 8 },
+  shadowOpacity: 0.18,
+  shadowRadius: 22,
+  flexDirection: 'row',
+},
+heroGlow: {
+  position: 'absolute',
+  top: -65,
+  right: -35,
+  width: 230,
+  height: 230,
+  borderRadius: 120,
+  backgroundColor: 'rgba(139,92,246,0.20)',
+},
+heroContent: {
+  flex: 1,
+  zIndex: 2,
+},
+heroKickerRow: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: 8,
+  marginBottom: 10,
+},
+livePulseDot: {
+  width: 8,
+  height: 8,
+  borderRadius: 4,
+  backgroundColor: '#4ADE80',
+},
+heroKicker: {
+  color: '#78DDFB',
+  fontFamily: 'Inter-Bold',
+  fontSize: 10,
+  letterSpacing: 1.2,
+},
+heroTitle: {
+  color: '#F8F7FF',
+  fontFamily: 'Inter-ExtraBold',
+  fontSize: 30,
+  letterSpacing: -0.8,
+  marginBottom: 7,
+},
+heroTitleHighlight: {
+  color: '#B7A1FF',
+},
+heroSubtitle: {
+  color: '#B8B7D0',
+  fontFamily: 'Inter',
+  fontSize: 13,
+  lineHeight: 20,
+  marginBottom: 17,
+},
+heroXpBar: {
+  backgroundColor: 'rgba(12,13,31,0.45)',
+  borderRadius: 14,
+  padding: 12,
+  marginBottom: 17,
+  borderWidth: 1,
+  borderColor: 'rgba(255,255,255,0.09)',
+},
+heroXpInfo: {
+  flexDirection: 'row',
+  justifyContent: 'space-between',
+  marginBottom: 8,
+},
+heroXpLabel: {
+  color: '#FBBF72',
+  fontFamily: 'Inter-Bold',
+  fontSize: 11,
+},
+heroXpVal: {
+  color: '#B9B6D0',
+  fontFamily: 'Inter-SemiBold',
+  fontSize: 10,
+},
+heroXpTrack: {
+  height: 7,
+  borderRadius: 5,
+  backgroundColor: '#38334F',
+  overflow: 'hidden',
+},
+heroXpFill: {
+  height: '100%',
+  backgroundColor: '#A78BFA',
+  borderRadius: 5,
+},
+heroButtonsRow: {
+  flexDirection: 'row',
+  gap: 12,
+},
+heroMainBtn: {
+  flex: 1,
+},
+heroSecBtn: {
+  flex: 1,
+},
+heroArtSide: {
+  width: 105,
+  alignItems: 'center',
+  justifyContent: 'center',
+  position: 'relative',
+},
+heroBigEmoji: {
+  fontSize: 66,
+},
+heroSparkleOne: {
+  position: 'absolute',
+  top: 5,
+  right: 0,
+},
+heroSparkleTwo: {
+  position: 'absolute',
+  bottom: 8,
+  left: 0,
+},
+sparkleText: {
+  fontSize: 20,
+},
 
-  /* TOOLBOX GRID */
-  toolboxGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
-    marginBottom: 24,
-  },
-  toolboxCard: {
-    flex: 1,
-    minWidth: '46%',
-    borderRadius: 16,
-    padding: 14,
-    borderWidth: 1.2,
-    alignItems: 'flex-start',
-  },
-  teamsCard: {
-    backgroundColor: 'rgba(56, 189, 248, 0.08)',
-    borderColor: 'rgba(56, 189, 248, 0.3)',
-  },
-  buzzerCard: {
-    backgroundColor: 'rgba(239, 68, 68, 0.08)',
-    borderColor: 'rgba(239, 68, 68, 0.3)',
-  },
-  coinCard: {
-    backgroundColor: 'rgba(245, 158, 11, 0.08)',
-    borderColor: 'rgba(245, 158, 11, 0.3)',
-  },
-  pickerCard: {
-    backgroundColor: 'rgba(168, 85, 247, 0.08)',
-    borderColor: 'rgba(168, 85, 247, 0.3)',
-  },
-  toolboxEmoji: {
-    fontSize: 26,
-    marginBottom: 6,
-  },
-  toolboxTitle: {
-    color: colors.text,
-    fontFamily: 'Inter-ExtraBold',
-    fontSize: 13,
-    marginBottom: 2,
-  },
-  toolboxDesc: {
-    color: colors.textSecondary,
-    fontFamily: 'Inter',
-    fontSize: 10,
-  },
-  cardPressed: {
-    opacity: 0.85,
-    transform: [{ scale: 0.98 }],
-  },
+/* SECTION HEADINGS */
+sectionHeader: {
+  flexDirection: 'row',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+  marginBottom: 15,
+  marginTop: 8,
+},
+sectionTitle: {
+  color: '#F4F1FF',
+  fontFamily: 'Inter-ExtraBold',
+  fontSize: 16,
+  letterSpacing: 0.2,
+},
+sectionMeta: {
+  color: '#9291AE',
+  fontFamily: 'Inter-Bold',
+  fontSize: 10,
+  letterSpacing: 0.6,
+},
+seeAllText: {
+  color: '#8BE9FF',
+  fontFamily: 'Inter-Bold',
+  fontSize: 12,
+},
 
-  /* SPOTLIGHT */
-  spotlightSection: {
-    marginBottom: 24,
-  },
-  featuredGameCard: {
-    padding: 18,
-  },
-  featuredTopRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 10,
-  },
-  featuredBadge: {
-    backgroundColor: 'rgba(139, 92, 246, 0.2)',
-    borderWidth: 1,
-    borderColor: colors.primary,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
-  },
-  featuredBadgeText: {
-    color: colors.primary,
-    fontFamily: 'Inter-Bold',
-    fontSize: 9,
-    letterSpacing: 0.8,
-  },
-  featuredCapacity: {
-    color: colors.textMuted,
-    fontFamily: 'Inter-SemiBold',
-    fontSize: 11,
-  },
-  featuredGameTitle: {
-    color: colors.text,
-    fontFamily: 'Inter-ExtraBold',
-    fontSize: 20,
-    marginBottom: 6,
-  },
-  featuredGameDesc: {
-    color: colors.textSecondary,
-    fontFamily: 'Inter',
-    fontSize: 12,
-    lineHeight: 18,
-    marginBottom: 12,
-  },
-  roleBadgesRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-    marginBottom: 16,
-  },
-  roleBadge: {
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    backgroundColor: 'rgba(0,0,0,0.25)',
-  },
-  roleBadgeText: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 9,
-    letterSpacing: 0.5,
-  },
-  featuredActionsRow: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-  featuredActionBtn: {
-    flex: 1,
-  },
+/* PARTY TOOLBOX */
+toolboxGrid: {
+  flexDirection: 'row',
+  flexWrap: 'wrap',
+  gap: 12,
+  marginBottom: 30,
+},
+toolboxCard: {
+  flex: 1,
+  minWidth: '46%',
+  borderRadius: 19,
+  padding: 17,
+  borderWidth: 1,
+  alignItems: 'flex-start',
+},
+teamsCard: {
+  backgroundColor: '#172E43',
+  borderColor: '#285573',
+},
+buzzerCard: {
+  backgroundColor: '#3B202E',
+  borderColor: '#74364E',
+},
+coinCard: {
+  backgroundColor: '#3B3020',
+  borderColor: '#72552C',
+},
+pickerCard: {
+  backgroundColor: '#302449',
+  borderColor: '#59417C',
+},
+toolboxEmoji: {
+  fontSize: 29,
+  marginBottom: 10,
+},
+toolboxTitle: {
+  color: '#F6F3FF',
+  fontFamily: 'Inter-ExtraBold',
+  fontSize: 14,
+  marginBottom: 4,
+},
+toolboxDesc: {
+  color: '#B9B5CE',
+  fontFamily: 'Inter',
+  fontSize: 11,
+},
+cardPressed: {
+  opacity: 0.78,
+  transform: [{ scale: 0.98 }],
+},
 
-  /* SEARCH & FILTERS */
-  searchBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.surfaceCard,
-    borderWidth: 1.2,
-    borderColor: colors.border,
-    borderRadius: 14,
-    paddingHorizontal: 12,
-    height: 44,
-    marginBottom: 12,
-  },
-  searchIcon: {
-    fontSize: 14,
-    marginRight: 8,
-  },
-  searchInput: {
-    flex: 1,
-    color: colors.text,
-    fontFamily: 'Inter',
-    fontSize: 13,
-  },
-  clearSearchText: {
-    color: colors.textMuted,
-    fontSize: 14,
-    fontWeight: '700',
-    paddingHorizontal: 4,
-  },
-  filterScroll: {
-    paddingBottom: 12,
-    gap: 8,
-  },
-  filterChip: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: colors.surfaceCard,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  activeFilterChip: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
-  },
-  filterChipText: {
-    color: colors.textMuted,
-    fontFamily: 'Inter-Bold',
-    fontSize: 11,
-  },
-  activeFilterChipText: {
-    color: colors.white,
-  },
+/* FEATURED GAME */
+spotlightSection: {
+  marginBottom: 30,
+},
+featuredGameCard: {
+  padding: 22,
+},
+featuredTopRow: {
+  flexDirection: 'row',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+  marginBottom: 14,
+},
+featuredBadge: {
+  backgroundColor: 'rgba(167,139,250,0.14)',
+  borderWidth: 1,
+  borderColor: '#9275E8',
+  paddingHorizontal: 10,
+  paddingVertical: 5,
+  borderRadius: 9,
+},
+featuredBadgeText: {
+  color: '#C4B5FD',
+  fontFamily: 'Inter-Bold',
+  fontSize: 9,
+  letterSpacing: 0.8,
+},
+featuredCapacity: {
+  color: '#B8B5D0',
+  fontFamily: 'Inter-SemiBold',
+  fontSize: 11,
+},
+featuredGameTitle: {
+  color: '#F8F7FF',
+  fontFamily: 'Inter-ExtraBold',
+  fontSize: 23,
+  marginBottom: 8,
+},
+featuredGameDesc: {
+  color: '#B8B7D0',
+  fontFamily: 'Inter',
+  fontSize: 13,
+  lineHeight: 20,
+  marginBottom: 15,
+},
+roleBadgesRow: {
+  flexDirection: 'row',
+  flexWrap: 'wrap',
+  gap: 8,
+  marginBottom: 18,
+},
+roleBadge: {
+  borderWidth: 1,
+  borderRadius: 10,
+  paddingHorizontal: 10,
+  paddingVertical: 5,
+  backgroundColor: 'rgba(15,15,35,0.45)',
+},
+roleBadgeText: {
+  fontFamily: 'Inter-Bold',
+  fontSize: 9,
+  letterSpacing: 0.4,
+},
+featuredActionsRow: {
+  flexDirection: 'row',
+  gap: 12,
+},
+featuredActionBtn: {
+  flex: 1,
+},
 
-  /* GAMES LIST */
-  loadingBox: {
-    alignItems: 'center',
-    paddingVertical: 36,
-  },
-  loadingText: {
-    color: colors.textMuted,
-    fontFamily: 'Inter',
-    fontSize: 12,
-    marginTop: 8,
-  },
-  gamesList: {
-    gap: 10,
-    marginBottom: 20,
-  },
-  gameRowCard: {
-    padding: 14,
-  },
-  gameCardTop: {
-    flexDirection: 'row',
-    gap: 12,
-    marginBottom: 12,
-  },
-  gameAvatar: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    backgroundColor: colors.surfaceHighlight,
-    borderWidth: 1,
-    borderColor: colors.borderStrong,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  gameAvatarEmoji: {
-    fontSize: 22,
-  },
-  gameDetails: {
-    flex: 1,
-  },
-  gameName: {
-    color: colors.text,
-    fontFamily: 'Inter-Bold',
-    fontSize: 15,
-    marginBottom: 3,
-  },
-  gameDesc: {
-    color: colors.textSecondary,
-    fontFamily: 'Inter',
-    fontSize: 11,
-    lineHeight: 16,
-  },
-  gameCardBottom: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    paddingTop: 10,
-  },
-  gamePillsRow: {
-    flexDirection: 'row',
-    gap: 6,
-  },
-  gameMetaPill: {
-    backgroundColor: colors.surface,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  gameMetaText: {
-    color: colors.neonCyan,
-    fontFamily: 'Inter-Bold',
-    fontSize: 9,
-  },
-  gameCardButtons: {
-    minWidth: 80,
-  },
-  emptyGamesBox: {
-    alignItems: 'center',
-    padding: 28,
-    backgroundColor: colors.surfaceCard,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: colors.border,
-    marginBottom: 20,
-  },
-  emptyGamesEmoji: {
-    fontSize: 32,
-    marginBottom: 6,
-  },
-  emptyGamesTitle: {
-    color: colors.text,
-    fontFamily: 'Inter-Bold',
-    fontSize: 14,
-    marginBottom: 4,
-  },
-  emptyGamesSubtitle: {
-    color: colors.textMuted,
-    fontFamily: 'Inter',
-    fontSize: 11,
-  },
+/* SEARCH */
+searchBar: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  backgroundColor: '#202039',
+  borderWidth: 1,
+  borderColor: '#393653',
+  borderRadius: 15,
+  paddingHorizontal: 15,
+  height: 49,
+  marginBottom: 14,
+},
+searchIcon: {
+  fontSize: 15,
+  marginRight: 10,
+},
+searchInput: {
+  flex: 1,
+  color: '#F5F3FF',
+  fontFamily: 'Inter',
+  fontSize: 13,
+},
+clearSearchText: {
+  color: '#AAA5C4',
+  fontSize: 15,
+  fontWeight: '700',
+  paddingHorizontal: 5,
+},
+filterScroll: {
+  paddingBottom: 15,
+  gap: 9,
+},
+filterChip: {
+  paddingHorizontal: 15,
+  paddingVertical: 9,
+  borderRadius: 22,
+  backgroundColor: '#22213A',
+  borderWidth: 1,
+  borderColor: '#403B5C',
+},
+activeFilterChip: {
+  backgroundColor: '#7657D6',
+  borderColor: '#987CF4',
+},
+filterChipText: {
+  color: '#B8B4CE',
+  fontFamily: 'Inter-Bold',
+  fontSize: 11,
+},
+activeFilterChipText: {
+  color: '#FFFFFF',
+},
 
-  /* ADMIN CARD */
-  adminCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#261B3B',
-    borderWidth: 1,
-    borderColor: '#6B21A8',
-    borderRadius: 16,
-    padding: 14,
-    gap: 12,
-    marginBottom: 12,
-  },
-  adminIcon: {
-    fontSize: 22,
-  },
-  adminTitle: {
-    color: colors.text,
-    fontFamily: 'Inter-Bold',
-    fontSize: 13,
-  },
-  adminDesc: {
-    color: colors.textMuted,
-    fontFamily: 'Inter',
-    fontSize: 10,
-  },
-  adminArrow: {
-    color: colors.neonCyan,
-    fontSize: 16,
-    fontWeight: '700',
-  },
+/* GAME LIST */
+loadingBox: {
+  alignItems: 'center',
+  paddingVertical: 40,
+},
+loadingText: {
+  color: '#B8B4CE',
+  fontFamily: 'Inter',
+  fontSize: 12,
+  marginTop: 10,
+},
+gamesList: {
+  gap: 13,
+  marginBottom: 25,
+},
+gameRowCard: {
+  padding: 17,
+},
+gameCardTop: {
+  flexDirection: 'row',
+  gap: 14,
+  marginBottom: 14,
+},
+gameDetails: {
+  flex: 1,
+},
+gameName: {
+  color: '#F8F7FF',
+  fontFamily: 'Inter-Bold',
+  fontSize: 16,
+  marginBottom: 5,
+},
+gameDesc: {
+  color: '#B8B7D0',
+  fontFamily: 'Inter',
+  fontSize: 11,
+  lineHeight: 17,
+},
+gameCardBottom: {
+  flexDirection: 'row',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+  borderTopWidth: 1,
+  borderTopColor: 'rgba(255,255,255,0.08)',
+  paddingTop: 12,
+},
+gamePillsRow: {
+  flexDirection: 'row',
+  gap: 7,
+},
+gameMetaPill: {
+  backgroundColor: '#292743',
+  paddingHorizontal: 9,
+  paddingVertical: 6,
+  borderRadius: 8,
+  borderWidth: 1,
+  borderColor: '#454064',
+},
+gameMetaText: {
+  color: '#9ADFF5',
+  fontFamily: 'Inter-Bold',
+  fontSize: 9,
+},
+gameCardButtons: {
+  minWidth: 80,
+},
+emptyGamesBox: {
+  alignItems: 'center',
+  padding: 30,
+  backgroundColor: '#202039',
+  borderRadius: 20,
+  borderWidth: 1,
+  borderColor: '#393653',
+  marginBottom: 22,
+},
+emptyGamesEmoji: {
+  fontSize: 35,
+  marginBottom: 9,
+},
+emptyGamesTitle: {
+  color: '#F5F3FF',
+  fontFamily: 'Inter-Bold',
+  fontSize: 15,
+  marginBottom: 5,
+},
+emptyGamesSubtitle: {
+  color: '#AAA7C2',
+  fontFamily: 'Inter',
+  fontSize: 11,
+},
 
-  aboutCard: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    backgroundColor: colors.surfaceCard,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 16,
-    padding: 16,
-    gap: 12,
-    marginBottom: 20,
-  },
-  aboutContent: {
-    flex: 1,
-  },
-  guideIcon: {
-    fontSize: 22,
-  },
-  guideTitle: {
-    color: colors.text,
-    fontFamily: 'Inter-Bold',
-    fontSize: 13,
-  },
-  guideDesc: {
-    color: colors.textMuted,
-    fontFamily: 'Inter',
-    fontSize: 11,
-    lineHeight: 17,
-    marginTop: 4,
-  },
-  aboutActions: {
-    gap: 8,
-    marginTop: 12,
-  },
-  guideArrow: {
-    color: colors.neonLime,
-    fontFamily: 'Inter-Bold',
-    fontSize: 10,
-    letterSpacing: 0.3,
-  },
+/* ADMIN */
+adminCard: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  backgroundColor: '#2C2345',
+  borderWidth: 1,
+  borderColor: '#68529A',
+  borderRadius: 18,
+  padding: 17,
+  gap: 13,
+  marginBottom: 15,
+},
+adminIcon: {
+  fontSize: 25,
+},
+adminTitle: {
+  color: '#F5F3FF',
+  fontFamily: 'Inter-Bold',
+  fontSize: 14,
+},
+adminDesc: {
+  color: '#B7B1CC',
+  fontFamily: 'Inter',
+  fontSize: 11,
+},
+adminArrow: {
+  color: '#9DEBFF',
+  fontSize: 20,
+  fontWeight: '700',
+},
 
-  footerNote: {
-    textAlign: 'center',
-    color: colors.textDim,
-    fontFamily: 'Inter-Bold',
-    fontSize: 8.5,
-    letterSpacing: 1.5,
-    marginTop: 8,
-  },
+/* ABOUT */
+aboutCard: {
+  flexDirection: 'row',
+  alignItems: 'flex-start',
+  backgroundColor: '#202039',
+  borderWidth: 1,
+  borderColor: '#393653',
+  borderRadius: 19,
+  padding: 18,
+  gap: 14,
+  marginBottom: 22,
+},
+aboutContent: {
+  flex: 1,
+},
+guideIcon: {
+  fontSize: 25,
+},
+guideTitle: {
+  color: '#F5F3FF',
+  fontFamily: 'Inter-Bold',
+  fontSize: 14,
+},
+guideDesc: {
+  color: '#B8B5CE',
+  fontFamily: 'Inter',
+  fontSize: 11,
+  lineHeight: 18,
+  marginTop: 5,
+},
+aboutActions: {
+  gap: 10,
+  marginTop: 14,
+},
+guideArrow: {
+  color: '#B7A1FF',
+  fontFamily: 'Inter-Bold',
+  fontSize: 10,
+  letterSpacing: 0.3,
+},
+footerNote: {
+  textAlign: 'center',
+  color: '#77758F',
+  fontFamily: 'Inter-Bold',
+  fontSize: 9,
+  letterSpacing: 1.2,
+  marginTop: 10,
+},
+
 });

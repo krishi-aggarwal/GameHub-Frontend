@@ -1,3 +1,4 @@
+
 import React from 'react';
 
 import {
@@ -61,19 +62,31 @@ export default function Avatar({
 
 const styles = StyleSheet.create({
   avatar: {
-    borderWidth: 1,
-    borderColor: colors.borderStrong,
+    borderWidth: 2,
+    borderColor: '#8B78E8',
+    backgroundColor: '#24213F',
   },
 
   fallback: {
-    backgroundColor: colors.surfaceStrong,
+    backgroundColor: '#302957',
 
     justifyContent: 'center',
     alignItems: 'center',
+
+    shadowColor: '#8B78E8',
+    shadowOffset: {
+      width: 0,
+      height: 3,
+    },
+    shadowOpacity: 0.22,
+    shadowRadius: 7,
+    elevation: 4,
   },
 
   initial: {
-  color: colors.text,
-  fontFamily: 'Inter-Bold',
-},
+    color: '#E9E1FF',
+    fontFamily: 'Inter-Bold',
+    fontWeight: '800',
+    textAlign: 'center',
+  },
 });

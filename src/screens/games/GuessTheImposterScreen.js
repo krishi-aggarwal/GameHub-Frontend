@@ -17,6 +17,7 @@ import spacing from '../../theme/spacing';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import LeaveGameModal from '../../components/LeaveGameModal';
+import ReferenceHeader from '../../components/ReferenceHeader';
 
 const WORD_SETS = {
   TECHNOLOGY: ['Satellite', 'Keyboard', 'Router', 'Drone', 'Database'],
@@ -163,8 +164,12 @@ export default function GuessTheImposterScreen({ navigation }) {
       <Screen>
         <LeaveGameModal visible={leaveVisible} onCancel={() => setLeaveVisible(false)} onConfirm={() => { setLeaveVisible(false); setStage('SETUP'); }} />
         <ScrollView contentContainerStyle={styles.container}>
-          <Text style={styles.kicker}>WORDS EDITION · PASS & PLAY</Text>
-          <Text style={styles.title}>Guess the Imposter</Text>
+          <ReferenceHeader
+            title="Guess the Imposter"
+            subtitle="WORDS EDITION · PASS & PLAY"
+            onBack={() => navigation.goBack()}
+            compact
+          />
           <GlassCard style={styles.card}>
             <Text style={styles.label}>PLAYER NAMES — ONE PER LINE</Text>
             <TextInput
@@ -204,7 +209,6 @@ export default function GuessTheImposterScreen({ navigation }) {
             </View>
             <GlassButton title="START PRIVATE SETUP" onPress={startGame} />
           </GlassCard>
-          <GlassButton title="BACK" variant="secondary" onPress={() => navigation.goBack()} />
         </ScrollView>
       </Screen>
     );
