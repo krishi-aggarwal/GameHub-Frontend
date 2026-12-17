@@ -21,7 +21,7 @@ const ITEMS = [
 export default function AppBottomNav({ navigation, active = 'Home' }) {
   const { width } = useWindowDimensions();
 
-  if (Platform.OS !== 'web' && width > 760) return null;
+  if (width > 760) return null;
 
   return (
     <View style={styles.wrap}>

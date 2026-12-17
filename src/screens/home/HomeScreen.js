@@ -218,7 +218,14 @@ export default function HomeScreen({ navigation }) {
       />
 
       {isCompactMobile ? (
-        <View style={[styles.mobileContainer, height < 650 && styles.mobileContainerShort]}>
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={[
+            styles.mobileContainer,
+            width < 360 && styles.mobileContainerSmall,
+            height < 700 && styles.mobileContainerShort,
+          ]}
+        >
           <ReferenceHeader
             user={user}
             compact
@@ -232,7 +239,7 @@ export default function HomeScreen({ navigation }) {
             }
           />
 
-          <View style={styles.mobileHero}>
+          <View style={[styles.mobileHero, width < 360 && styles.mobileHeroSmall]}>
             <View style={styles.mobileHeroGlow} />
             <View style={styles.mobileHeroArt}>
               <GameHeroIllustration slug={featuredGame?.slug} title={featuredGame?.name} />
@@ -273,6 +280,7 @@ export default function HomeScreen({ navigation }) {
                   onPress={() => openDecider(tool.tab)}
                   style={({ pressed }) => [
                     styles.mobileToolButton,
+                    width < 360 && styles.mobileToolButtonSmall,
                     tool.style,
                     pressed && styles.cardPressed,
                   ]}
@@ -327,24 +335,6 @@ export default function HomeScreen({ navigation }) {
                   )}
                 </View>
 
-                {!loadingGames && !gamesLoadError && games.length > 0 && (
-                  <View style={styles.mobileYourGames}>
-                    <View style={styles.mobileSectionHeading}>
-                      <Text style={styles.mobileSectionTitle}>YOUR GAMES</Text>
-                      <Pressable onPress={() => navigation.navigate('GameCatalog')}>
-                        <Text style={styles.mobileSeeAll}>View all</Text>
-                      </Pressable>
-                    </View>
-                    {games.slice(0, 3).map((game) => (
-                      <ReferenceGameCard
-                        key={game.gameId || game.slug}
-                        game={game}
-                        onPress={() => openGameActions(game)}
-                        onPlay={() => openGameActions(game)}
-                      />
-                    ))}
-                  </View>
-                )}
               </GlassCard>
               </Pressable>
             ) : (
@@ -367,6 +357,25 @@ export default function HomeScreen({ navigation }) {
             )}
           </View>
 
+          {!loadingGames && !gamesLoadError && games.length > 0 && (
+            <View style={styles.mobileYourGames}>
+              <View style={styles.mobileSectionHeading}>
+                <Text style={styles.mobileSectionTitle}>YOUR GAMES</Text>
+                <Pressable onPress={() => navigation.navigate('GameCatalog')}>
+                  <Text style={styles.mobileSeeAll}>View all</Text>
+                </Pressable>
+              </View>
+              {games.slice(0, 3).map((game) => (
+                <ReferenceGameCard
+                  key={game.gameId || game.slug}
+                  game={game}
+                  onPress={() => openGameActions(game)}
+                  onPlay={() => openGameActions(game)}
+                />
+              ))}
+            </View>
+          )}
+
           <GlassButton
             title={loadingGames ? 'BROWSE GAME CATALOG' : `BROWSE ALL ${games.length} GAMES`}
             variant="cyan"
@@ -385,7 +394,7 @@ export default function HomeScreen({ navigation }) {
               </Pressable>
             )}
           </View>
-        </View>
+        </ScrollView>
       ) : (
         <ScrollView
           contentContainerStyle={styles.container}
@@ -775,16 +784,22 @@ notificationIcon: {
   
 /* MOBILE LAYOUT */
 mobileContainer: {
-  flex: 1,
   width: '100%',
   maxWidth: 560,
   alignSelf: 'center',
-  justifyContent: 'space-between',
+  gap: 14,
   paddingHorizontal: 16,
   paddingVertical: 10,
+  paddingBottom: 94,
 },
 mobileContainerShort: {
-  paddingVertical: 5,
+  gap: 10,
+  paddingVertical: 6,
+  paddingBottom: 90,
+},
+mobileContainerSmall: {
+  paddingHorizontal: 10,
+  gap: 10,
 },
 mobileHero: {
   minHeight: 184,
@@ -795,6 +810,10 @@ mobileHero: {
   padding: 18,
   overflow: 'hidden',
   justifyContent: 'space-between',
+},
+mobileHeroSmall: {
+  minHeight: 166,
+  padding: 14,
 },
 mobileHeroArt: {
   position: 'absolute',
@@ -891,6 +910,10 @@ mobileToolButton: {
   justifyContent: 'center',
   gap: 5,
   paddingHorizontal: 3,
+},
+mobileToolButtonSmall: {
+  height: 62,
+  borderRadius: 14,
 },
 mobileToolEmoji: {
   fontSize: 21,

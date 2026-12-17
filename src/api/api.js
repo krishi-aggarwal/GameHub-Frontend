@@ -2,9 +2,7 @@ import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
-const defaultBackendUrl = Platform.OS === 'android'
-  ? 'http://10.0.2.2:8080'
-  : 'http://localhost:8080';
+const defaultBackendUrl = 'http://192.168.29.37:8080';
 
 export const BACKEND_URL = (
   process.env.EXPO_PUBLIC_API_URL || defaultBackendUrl
