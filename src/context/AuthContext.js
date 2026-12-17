@@ -7,6 +7,7 @@ import React, {
 } from 'react';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getCurrentUserProfile } from '../api/userApi';
 
 const AuthContext = createContext(null);
 
@@ -41,6 +42,19 @@ export function AuthProvider({ children }) {
 
       if (storedToken) {
         setToken(storedToken);
+        try {
+          const profile = await getCurrentUserProfile();
+          if (profile) {
+            setUser(profile);
+            await AsyncStorage.setItem(USER_KEY, JSON.stringify(profile));
+          }
+        } catch (error) {
+          if (error?.response?.status === 401) {
+            await logout();
+          } else {
+            console.error('Could not refresh authenticated user:', error);
+          }
+        }
       }
 
       if (storedUser) {

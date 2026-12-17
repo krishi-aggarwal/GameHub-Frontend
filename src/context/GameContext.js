@@ -306,6 +306,12 @@ export function GameProvider({ children }) {
   const hostUsername =
     gameState?.hostUsername ?? null;
 
+  const phaseEndsAt =
+    gameState?.phaseEndsAt ?? null;
+
+  const eliminatedUserId =
+    gameState?.eliminatedUserId ?? null;
+
   /*
    * Current logged-in user's ID.
    *
@@ -408,6 +414,8 @@ export function GameProvider({ children }) {
 
     hostUserId,
     hostUsername,
+    phaseEndsAt,
+    eliminatedUserId,
 
     lastEvent,
 

@@ -147,3 +147,13 @@ export async function sendGameChatMessage(sessionId, message) {
 
   return response.data;
 }
+
+export async function continueAfterNight(sessionId) {
+  const response = await api.post(`/deception/rooms/${sessionId}/continue-night`);
+  return response.data.data;
+}
+
+export async function sendPredatorChat(sessionId, message) {
+  const response = await api.post(`/deception/rooms/${sessionId}/predator-chat`, { message });
+  return response.data;
+}

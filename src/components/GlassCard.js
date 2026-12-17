@@ -14,7 +14,7 @@ export default function GlassCard({ children, style, glow, variant = 'default' }
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.surfaceCard,
+    backgroundColor: '#25293B',
     borderWidth: 1.2,
     borderColor: colors.border,
     borderRadius: 20,

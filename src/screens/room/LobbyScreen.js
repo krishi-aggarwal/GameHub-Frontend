@@ -35,6 +35,10 @@ import {
   startFishpond,
   startGame,
 } from '../../api/deceptionApi';
+import {
+  getImposterActiveSession,
+  startImposter,
+} from '../../api/imposterApi';
 
 import {
   connectToRoom,
@@ -187,6 +191,11 @@ export default function LobbyScreen({
             if (data.gameSlug === 'fishpond') {
               await getFishpondState(roomCode);
               await handleGameStartedRef.current?.('fishpond');
+              return;
+            }
+            if (data.gameSlug === 'guess-the-imposter') {
+              await getImposterActiveSession(roomCode);
+              await handleGameStartedRef.current?.('imposter');
               return;
             }
 
@@ -356,6 +365,12 @@ export default function LobbyScreen({
 
           if (sessionId === 'fishpond' || room?.gameSlug === 'fishpond') {
             navigation.replace('Fishpond', {
+              roomCode: room.roomCode,
+            });
+            return;
+          }
+          if (sessionId === 'imposter' || room?.gameSlug === 'guess-the-imposter') {
+            navigation.replace('ImposterOnline', {
               roomCode: room.roomCode,
             });
             return;
@@ -710,13 +725,15 @@ export default function LobbyScreen({
 
 
       if (
-        room.playerCount < (room.gameSlug === 'fishpond' ? 3 : 4)
+        room.playerCount < (room.gameSlug === 'fishpond' || room.gameSlug === 'guess-the-imposter' ? 3 : 4)
       ) {
 
         showToast(
           room.gameSlug === 'fishpond'
             ? 'Fishpond needs at least 3 players.'
-            : 'Deception needs at least 4 players.'
+            : room.gameSlug === 'guess-the-imposter'
+              ? 'Guess the Imposter needs at least 3 players.'
+              : 'Deception needs at least 4 players.'
         );
 
         return;
@@ -740,12 +757,16 @@ export default function LobbyScreen({
          */
         const data = room.gameSlug === 'fishpond'
           ? await startFishpond(room.roomCode)
-          : await startGame(room.roomCode, selectedRoles);
+          : room.gameSlug === 'guess-the-imposter'
+            ? await startImposter(room.roomCode, { imposterCount: 1, category: 'TECHNOLOGY' })
+            : await startGame(room.roomCode, selectedRoles);
 
 
         const sessionId = room.gameSlug === 'fishpond'
           ? 'fishpond'
-          : data?.sessionId;
+          : room.gameSlug === 'guess-the-imposter'
+            ? 'imposter'
+            : data?.sessionId;
 
 
         if (!sessionId) {
@@ -997,7 +1018,7 @@ export default function LobbyScreen({
 
 
   const minimumPlayers =
-    room.gameSlug === 'fishpond' ? 3 : 4;
+    room.gameSlug === 'fishpond' || room.gameSlug === 'guess-the-imposter' ? 3 : 4;
 
 
   const canStart =
@@ -2001,12 +2022,10 @@ const styles = StyleSheet.create({
 
   backButton: {
     flexDirection: 'row',
-
     alignItems: 'center',
-
-    paddingVertical: 8,
-
-    paddingRight: 12,
+    minHeight: 44,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
   },
 
 
@@ -2015,7 +2034,7 @@ const styles = StyleSheet.create({
 
     fontFamily: 'Inter',
 
-    fontSize: 28,
+    fontSize: 32,
 
     lineHeight: 28,
 
@@ -2028,7 +2047,7 @@ const styles = StyleSheet.create({
 
     fontFamily: 'Inter-Bold',
 
-    fontSize: 9,
+    fontSize: 12,
 
     letterSpacing: 1.2,
   },

@@ -22,6 +22,8 @@ import GameInfoScreen from '../screens/games/GameInfoScreen';
 import RecentGamesScreen from '../screens/games/RecentGamesScreen';
 import FishpondScreen from '../screens/games/FishpondScreen';
 import PassAndPlayScreen from '../screens/games/PassAndPlayScreen';
+import GuessTheImposterScreen from '../screens/games/GuessTheImposterScreen';
+import ImposterOnlineScreen from '../screens/games/ImposterOnlineScreen';
 import TutorialScreen from '../screens/tutorial/TutorialScreen';
 
 // ROOMS
@@ -40,6 +42,7 @@ import GameOverScreen from '../screens/deception/GameOverScreen';
 // ADMIN
 import AdminCreateGameScreen from '../screens/admin/AdminCreateGameScreen';
 import AdminGamesScreen from '../screens/admin/AdminGamesScreen';
+import AdminDashboardScreen from '../screens/admin/AdminDashboardScreen';
 import LoginScreen from '../screens/auth/LoginScreen';
 import HomeScreen from '../screens/home/HomeScreen';
 import RegisterScreen from '../screens/auth/RegisterScreen';
@@ -54,6 +57,7 @@ export default function AppNavigator() {
     activePassPlay,
     isAuthenticated,
     loading,
+    isAdmin,
   } = useAuth();
 
   if (loading) {
@@ -145,6 +149,18 @@ export default function AppNavigator() {
         />
 
         <Stack.Screen
+          name="GuessTheImposter"
+          component={GuessTheImposterScreen}
+          options={{ gestureEnabled: false }}
+        />
+
+        <Stack.Screen
+          name="ImposterOnline"
+          component={ImposterOnlineScreen}
+          options={{ gestureEnabled: false }}
+        />
+
+        <Stack.Screen
           name="Tutorial"
           component={TutorialScreen}
         />
@@ -214,16 +230,22 @@ export default function AppNavigator() {
         />
 
         {/* ADMIN */}
-
-        <Stack.Screen
-          name="AdminCreateGame"
-          component={AdminCreateGameScreen}
-        />
-
-        <Stack.Screen
-          name="AdminGames"
-          component={AdminGamesScreen}
-        />
+        {isAdmin && (
+          <>
+            <Stack.Screen
+              name="AdminDashboard"
+              component={AdminDashboardScreen}
+            />
+            <Stack.Screen
+              name="AdminCreateGame"
+              component={AdminCreateGameScreen}
+            />
+            <Stack.Screen
+              name="AdminGames"
+              component={AdminGamesScreen}
+            />
+          </>
+        )}
       </Stack.Navigator>
     </NavigationContainer>
   );

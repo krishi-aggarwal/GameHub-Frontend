@@ -28,6 +28,7 @@ import spacing from '../../theme/spacing';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { playSfx } from '../../utils/soundEffects';
+import LeaveGameModal from '../../components/LeaveGameModal';
 
 const MAX_MESSAGE_LENGTH = 280;
 
@@ -46,6 +47,7 @@ export default function FishpondScreen({ navigation, route }) {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const chatScrollRef = useRef(null);
+  const [leaveVisible, setLeaveVisible] = useState(false);
 
   const refresh = useCallback(async () => {
     if (!roomCode) return null;
@@ -188,6 +190,11 @@ export default function FishpondScreen({ navigation, route }) {
 
   return (
     <Screen style={styles.pondBackground}>
+      <LeaveGameModal
+        visible={leaveVisible}
+        onCancel={() => setLeaveVisible(false)}
+        onConfirm={handleLeaveGame}
+      />
       <View style={styles.mobileContainer}>
         {/* POND TOPBAR */}
         <View style={styles.pondHeader}>
@@ -363,7 +370,7 @@ export default function FishpondScreen({ navigation, route }) {
         </View>
 
         {/* LEAVE POND FOOTER */}
-        <Pressable onPress={handleLeaveGame} style={styles.leaveBtn}>
+        <Pressable onPress={() => setLeaveVisible(true)} style={styles.leaveBtn}>
           <Text style={styles.leaveBtnText}>LEAVE FISHPOND</Text>
         </Pressable>
       </View>

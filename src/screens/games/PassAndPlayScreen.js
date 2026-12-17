@@ -20,6 +20,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { getApiErrorMessage } from '../../api/apiUtils';
 import { saveOfflineMatch } from '../../api/matchApi';
+import LeaveGameModal from '../../components/LeaveGameModal';
 
 const MAX_PLAYERS = 15;
 
@@ -77,6 +78,7 @@ export default function PassAndPlayScreen({ navigation, route }) {
   const [historySyncing, setHistorySyncing] = useState(false);
   const [historySyncError, setHistorySyncError] = useState('');
   const syncInProgress = useRef(false);
+  const [leaveVisible, setLeaveVisible] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -446,6 +448,15 @@ export default function PassAndPlayScreen({ navigation, route }) {
   }
 
   function exitLocalGame() {
+    if (game) {
+      setLeaveVisible(true);
+      return;
+    }
+    setActivePassPlay(null);
+    navigation.replace('GameCatalog');
+  }
+
+  function confirmExitLocalGame() {
     const hasPendingCompletedMatch = game
       && ['GAME_OVER', 'FISHPOND_COMPLETE'].includes(game.stage)
       && !game.historySynced;
@@ -480,6 +491,7 @@ export default function PassAndPlayScreen({ navigation, route }) {
   if (!hydrated) {
     return (
       <Screen>
+        <LeaveGameModal visible={leaveVisible} onCancel={() => setLeaveVisible(false)} onConfirm={confirmExitLocalGame} />
         <View style={styles.centered}>
           <Text style={styles.secondaryText}>Restoring local game...</Text>
         </View>
@@ -546,6 +558,7 @@ export default function PassAndPlayScreen({ navigation, route }) {
     if (game.stage === 'FISHPOND_COMPLETE') {
       return (
         <Screen>
+          <LeaveGameModal visible={leaveVisible} onCancel={() => setLeaveVisible(false)} onConfirm={confirmExitLocalGame} />
           <ScrollView contentContainerStyle={styles.container}>
             <Text style={styles.eyebrow}>PASS & PLAY · FISHPOND</Text>
             <Text style={styles.title}>Authors revealed</Text>
@@ -599,6 +612,7 @@ export default function PassAndPlayScreen({ navigation, route }) {
     const currentMessage = game.messages[game.messageIndex];
     return (
       <Screen>
+        <LeaveGameModal visible={leaveVisible} onCancel={() => setLeaveVisible(false)} onConfirm={confirmExitLocalGame} />
         <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
           <View style={styles.topbar}>
             <View>
@@ -707,6 +721,7 @@ export default function PassAndPlayScreen({ navigation, route }) {
   if (game.stage === 'GAME_OVER') {
     return (
       <Screen>
+        <LeaveGameModal visible={leaveVisible} onCancel={() => setLeaveVisible(false)} onConfirm={confirmExitLocalGame} />
         <ScrollView contentContainerStyle={styles.container}>
           <Text style={styles.eyebrow}>PASS & PLAY · DECEPTION</Text>
           <Text style={styles.title}>{game.winner === 'PREDATORS_WIN' ? 'Predators win' : 'Innocents win'}</Text>

@@ -51,6 +51,18 @@ export function connectToGame(sessionId, onEvent, token) {
         console.error('Failed to parse game event:', error);
       }
     });
+
+    connectedClient.subscribe(
+      `/user/queue/predator-chat/${sessionId}`,
+      (message) => {
+        try {
+          const chat = JSON.parse(message.body);
+          onEvent?.({ type: 'PREDATOR_CHAT_MESSAGE', data: chat });
+        } catch (error) {
+          console.error('Failed to parse predator chat:', error);
+        }
+      }
+    );
     
     console.log('Subscribed to:', destination);
   });

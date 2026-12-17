@@ -247,11 +247,10 @@ const styles = StyleSheet.create({
   backButton: {
     flexDirection: 'row',
     alignItems: 'center',
-
     alignSelf: 'flex-start',
-
-    paddingVertical: 8,
-    paddingRight: 12,
+    minHeight: 44,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
   },
 
   backArrow: {
@@ -259,7 +258,7 @@ const styles = StyleSheet.create({
 
     fontFamily: 'Inter',
 
-    fontSize: 28,
+    fontSize: 32,
 
     lineHeight: 28,
 
@@ -271,7 +270,7 @@ const styles = StyleSheet.create({
 
     fontFamily: 'Inter-Bold',
 
-    fontSize: 9,
+    fontSize: 12,
 
     letterSpacing: 1.2,
   },

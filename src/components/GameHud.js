@@ -3,6 +3,7 @@ import {
   StyleSheet,
   Text,
   View,
+  Pressable,
 } from 'react-native';
 
 import Avatar from './Avatar';
@@ -31,6 +32,7 @@ export default function GameHud({
   avatarUrl,
   role,
   observer = false,
+  onLeave,
 }) {
   const aliveCount = players.filter(
     (player) => player?.alive !== false && player?.left !== true
@@ -63,6 +65,11 @@ export default function GameHud({
         <View style={styles.roundBadge}>
           <Text style={styles.roundBadgeText}>CYCLE {String(roundNumber || 1).padStart(2, '0')}</Text>
         </View>
+        {onLeave && (
+          <Pressable accessibilityRole="button" onPress={onLeave} style={styles.leaveButton}>
+            <Text style={styles.leaveButtonText}>LEAVE</Text>
+          </Pressable>
+        )}
       </View>
 
       {/* Identity & Alive Roster */}
@@ -157,6 +164,22 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     fontFamily: 'Inter-Bold',
     fontSize: 9,
+    letterSpacing: 0.8,
+  },
+  leaveButton: {
+    minWidth: 62,
+    minHeight: 36,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: 'rgba(239,68,68,0.35)',
+    backgroundColor: 'rgba(239,68,68,0.12)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  leaveButtonText: {
+    color: colors.danger,
+    fontFamily: 'Inter-ExtraBold',
+    fontSize: 10,
     letterSpacing: 0.8,
   },
   bottomRow: {

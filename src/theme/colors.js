@@ -1,7 +1,7 @@
 const colors = {
   // Deep Modern Canvas
-  background: '#070913',
-  backgroundAlt: '#0B0F1D',
+  background: '#141625',
+  backgroundAlt: '#1B1E30',
   backgroundOverlay: 'rgba(7, 9, 19, 0.88)',
 
   // Glassmorphic Surfaces

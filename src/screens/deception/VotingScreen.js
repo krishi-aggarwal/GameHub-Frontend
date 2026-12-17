@@ -20,6 +20,8 @@ import { useAuth } from '../../context/AuthContext';
 import { getApiErrorMessage } from '../../api/apiUtils';
 import { useToast } from '../../context/ToastContext';
 import { playSfx } from '../../utils/soundEffects';
+import LeaveGameModal from '../../components/LeaveGameModal';
+import { leaveRoom } from '../../api/roomApi';
 
 export default function VotingScreen({ navigation }) {
   const {
@@ -33,12 +35,13 @@ export default function VotingScreen({ navigation }) {
     fetchGameState,
   } = useGame();
 
-  const { user } = useAuth();
+  const { user, activeRoomCode, setActiveRoomCode } = useAuth();
   const { showToast } = useToast();
 
   const [selectedPlayer, setSelectedPlayer] = useState(null); // userId or 'SKIP'
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [leaveVisible, setLeaveVisible] = useState(false);
 
   const currentUserId = user?.userId ?? user?.id ?? user?.userID ?? user?.user?.userId ?? null;
   const currentDisplayName = user?.displayName ?? user?.user?.displayName ?? yourUsername ?? 'Player';
@@ -113,6 +116,19 @@ export default function VotingScreen({ navigation }) {
 
   return (
     <Screen style={styles.screen}>
+      <LeaveGameModal
+        visible={leaveVisible}
+        onCancel={() => setLeaveVisible(false)}
+        onConfirm={async () => {
+          try {
+            if (activeRoomCode) await leaveRoom(activeRoomCode);
+            await setActiveRoomCode(null);
+            navigation.replace('Home');
+          } catch (error) {
+            showToast(getApiErrorMessage(error, 'Could not leave the match.'));
+          }
+        }}
+      />
       <View style={styles.mobileContainer}>
         {/* HUD */}
         <GameHud
@@ -124,6 +140,7 @@ export default function VotingScreen({ navigation }) {
           avatarUrl={user?.avatarUrl}
           role={yourRole}
           observer={!isAlive}
+          onLeave={() => setLeaveVisible(true)}
         />
 
         {/* AMONG US TABLET HEADER */}

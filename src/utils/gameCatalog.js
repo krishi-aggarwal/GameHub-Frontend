@@ -1,6 +1,7 @@
 const LOCAL_GAME_SLUGS = new Set([
   'deception-around-us',
   'fishpond',
+  'guess-the-imposter',
 ]);
 
 function getGameSlug(game) {

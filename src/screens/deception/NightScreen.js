@@ -4,6 +4,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from 'react-native';
 
@@ -14,15 +15,17 @@ import GameHud from '../../components/GameHud';
 
 import colors from '../../theme/colors';
 import spacing from '../../theme/spacing';
-import { submitNightAction } from '../../api/deceptionApi';
+import { submitNightAction, sendPredatorChat } from '../../api/deceptionApi';
 import { getApiErrorMessage } from '../../api/apiUtils';
 import { useAuth } from '../../context/AuthContext';
 import { useGame } from '../../context/GameContext';
 import { useToast } from '../../context/ToastContext';
 import { playSfx } from '../../utils/soundEffects';
+import LeaveGameModal from '../../components/LeaveGameModal';
+import { leaveRoom } from '../../api/roomApi';
 
 export default function NightScreen({ navigation }) {
-  const { user } = useAuth();
+  const { user, activeRoomCode, setActiveRoomCode } = useAuth();
   const { showToast } = useToast();
 
   const {
@@ -34,11 +37,16 @@ export default function NightScreen({ navigation }) {
     players,
     lastEvent,
     fetchGameState,
+    phaseEndsAt,
   } = useGame();
 
   const [selectedPlayer, setSelectedPlayer] = useState(null);
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [secondsLeft, setSecondsLeft] = useState(30);
+  const [predatorChatDraft, setPredatorChatDraft] = useState('');
+  const [predatorMessages, setPredatorMessages] = useState([]);
+  const [leaveVisible, setLeaveVisible] = useState(false);
 
   const currentUserId = user?.userId ?? user?.id ?? user?.userID ?? user?.user?.userId ?? null;
   const currentDisplayName = user?.displayName ?? user?.user?.displayName ?? yourUsername ?? 'Player';
@@ -63,6 +71,22 @@ export default function NightScreen({ navigation }) {
     playSfx('start');
   }, []);
 
+  useEffect(() => {
+    if (gamePhase !== 'PREDATOR_DISCUSSION' || !phaseEndsAt) {
+      setSecondsLeft(30);
+      return undefined;
+    }
+    const update = () => {
+      const remaining = Math.max(0, Math.ceil(
+        (new Date(phaseEndsAt).getTime() - Date.now()) / 1000
+      ));
+      setSecondsLeft(remaining);
+    };
+    update();
+    const timer = setInterval(update, 1000);
+    return () => clearInterval(timer);
+  }, [gamePhase, phaseEndsAt]);
+
   // Eligible targets
   const targetPlayers = useMemo(() => {
     return (players || []).filter((p) => {
@@ -86,6 +110,13 @@ export default function NightScreen({ navigation }) {
 
   useEffect(() => {
     if (!lastEvent) return;
+    if (lastEvent.type === 'PREDATOR_CHAT_MESSAGE' && lastEvent.data?.message) {
+      setPredatorMessages((current) => [
+        ...current,
+        `${lastEvent.data.displayName || lastEvent.data.username || 'Predator'}: ${lastEvent.data.message}`,
+      ]);
+      return;
+    }
     if (lastEvent.type === 'PHASE_CHANGED') {
       const nextPhase = lastEvent.data?.phase || lastEvent.data;
       if (nextPhase === 'DAY') navigation.replace('Day');
@@ -107,11 +138,16 @@ export default function NightScreen({ navigation }) {
       setSubmitting(true);
       if (normalizedRole === 'PREDATOR') {
         playSfx('kill');
+        await submitNightAction(sessionId, 'ELIMINATE', selectedPlayer);
       } else {
         playSfx('click');
+        await submitNightAction(
+          sessionId,
+          normalizedRole === 'DOCTOR' ? 'PROTECT' : 'INVESTIGATE',
+          selectedPlayer
+        );
       }
 
-      await submitNightAction(sessionId, selectedPlayer);
       setSubmitted(true);
       showToast('Action confirmed. Awaiting night resolution.', 'success');
       await fetchGameState(sessionId);
@@ -127,6 +163,20 @@ export default function NightScreen({ navigation }) {
 
   return (
     <Screen style={styles.screen}>
+      <LeaveGameModal
+        visible={leaveVisible}
+        onCancel={() => setLeaveVisible(false)}
+        onConfirm={async () => {
+          try {
+            if (activeRoomCode) await leaveRoom(activeRoomCode);
+            await setActiveRoomCode(null);
+            setLeaveVisible(false);
+            navigation.replace('Home');
+          } catch (error) {
+            showToast(getApiErrorMessage(error, 'Could not leave the match.'));
+          }
+        }}
+      />
       <View style={styles.mobileContainer}>
         <GameHud
           phase="NIGHT"
@@ -137,7 +187,48 @@ export default function NightScreen({ navigation }) {
           avatarUrl={user?.avatarUrl}
           role={yourRole}
           observer={!isAlive}
+          onLeave={() => setLeaveVisible(true)}
         />
+
+        {gamePhase === 'PREDATOR_DISCUSSION' && normalizedRole === 'PREDATOR' && (
+          <GlassCard style={styles.predatorDiscussionCard}>
+            <Text style={styles.predatorDiscussionTitle}>Private predator discussion</Text>
+            <Text style={styles.predatorCountdown}>{secondsLeft}s</Text>
+            {predatorMessages.map((message, index) => (
+              <Text key={`${message}-${index}`} style={styles.predatorMessage}>{message}</Text>
+            ))}
+            {secondsLeft > 0 && (
+              <>
+                <TextInput
+                  value={predatorChatDraft}
+                  onChangeText={setPredatorChatDraft}
+                  maxLength={300}
+                  placeholder="Message other predators"
+                  placeholderTextColor={colors.textMuted}
+                  style={styles.predatorInput}
+                />
+                <Pressable
+                  disabled={!predatorChatDraft.trim()}
+                  onPress={async () => {
+                    try {
+                      await sendPredatorChat(sessionId, predatorChatDraft.trim());
+                      setPredatorMessages((current) => [
+                        ...current,
+                        predatorChatDraft.trim(),
+                      ]);
+                      setPredatorChatDraft('');
+                    } catch (error) {
+                      showToast(getApiErrorMessage(error, 'Could not send predator message.'));
+                    }
+                  }}
+                  style={styles.predatorSend}
+                >
+                  <Text style={styles.predatorSendText}>SEND PRIVATELY</Text>
+                </Pressable>
+              </>
+            )}
+          </GlassCard>
+        )}
 
         {/* AMONG US SABOTAGE BANNER */}
         <View style={[styles.nightBanner, normalizedRole === 'PREDATOR' && styles.nightBannerImpostor]}>
@@ -408,6 +499,44 @@ const styles = StyleSheet.create({
   btnPressed: {
     opacity: 0.88,
     transform: [{ scale: 0.98 }],
+  },
+  predatorDiscussionCard: {
+    gap: 8,
+    marginBottom: 10,
+  },
+  predatorDiscussionTitle: {
+    color: colors.amongRedBright,
+    fontFamily: 'Inter-ExtraBold',
+    textAlign: 'center',
+  },
+  predatorCountdown: {
+    color: colors.text,
+    fontFamily: 'Inter-ExtraBold',
+    fontSize: 28,
+    textAlign: 'center',
+  },
+  predatorMessage: {
+    color: colors.textSecondary,
+    fontFamily: 'Inter',
+  },
+  predatorInput: {
+    minHeight: 42,
+    color: colors.text,
+    backgroundColor: 'rgba(15,23,42,0.8)',
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
+    paddingHorizontal: 12,
+  },
+  predatorSend: {
+    backgroundColor: colors.amongRedBright,
+    borderRadius: 10,
+    alignItems: 'center',
+    paddingVertical: 10,
+  },
+  predatorSendText: {
+    color: colors.white,
+    fontFamily: 'Inter-ExtraBold',
   },
   cardPressed: {
     opacity: 0.85,

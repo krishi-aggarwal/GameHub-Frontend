@@ -11,6 +11,10 @@ import GameChat from '../../components/GameChat';
 import colors from '../../theme/colors';
 import { useGame } from '../../context/GameContext';
 import { useAuth } from '../../context/AuthContext';
+import LeaveGameModal from '../../components/LeaveGameModal';
+import { leaveRoom } from '../../api/roomApi';
+import { useToast } from '../../context/ToastContext';
+import { getApiErrorMessage } from '../../api/apiUtils';
 
 export default function ObserverScreen({ navigation }) {
   const {
@@ -21,8 +25,10 @@ export default function ObserverScreen({ navigation }) {
     players,
     lastEvent,
   } = useGame();
-  const { user } = useAuth();
+  const { user, activeRoomCode, setActiveRoomCode } = useAuth();
+  const { showToast } = useToast();
   const [messages, setMessages] = useState([]);
+  const [leaveVisible, setLeaveVisible] = useState(false);
 
   useEffect(() => {
     if (gamePhase === 'GAME_OVER') {
@@ -53,6 +59,19 @@ export default function ObserverScreen({ navigation }) {
 
   return (
     <Screen style={styles.screen}>
+      <LeaveGameModal
+        visible={leaveVisible}
+        onCancel={() => setLeaveVisible(false)}
+        onConfirm={async () => {
+          try {
+            if (activeRoomCode) await leaveRoom(activeRoomCode);
+            await setActiveRoomCode(null);
+            navigation.replace('Home');
+          } catch (error) {
+            showToast(getApiErrorMessage(error, 'Could not leave the match.'));
+          }
+        }}
+      />
       <View style={styles.mobileContainer}>
         <GameHud
           phase={gamePhase}
@@ -63,6 +82,7 @@ export default function ObserverScreen({ navigation }) {
           avatarUrl={user?.avatarUrl}
           role={yourRole}
           observer={true}
+          onLeave={() => setLeaveVisible(true)}
         />
 
         <View style={styles.ghostBanner}>

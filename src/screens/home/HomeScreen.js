@@ -18,6 +18,9 @@ import GamerHudHeader from '../../components/GamerHudHeader';
 import GamerProfileModal from '../../components/GamerProfileModal';
 import PartyDeciderModal from '../../components/PartyDeciderModal';
 import ConfettiOverlay from '../../components/ConfettiOverlay';
+import GameActionModal from '../../components/GameActionModal';
+import AppBottomNav from '../../components/AppBottomNav';
+import GameArtwork from '../../components/GameArtwork';
 
 import colors from '../../theme/colors';
 import { getGames } from '../../api/gameApi';
@@ -55,6 +58,7 @@ export default function HomeScreen({ navigation }) {
   const [loadingGames, setLoadingGames] = useState(true);
   const [gamesLoadError, setGamesLoadError] = useState(false);
   const [featuredGame, setFeaturedGame] = useState(null);
+  const [actionGame, setActionGame] = useState(null);
 
   // Search & Filter State
   const [search, setSearch] = useState('');
@@ -152,7 +156,38 @@ export default function HomeScreen({ navigation }) {
 
   const handleOpenPassAndPlay = (slug = 'deception-around-us') => {
     playSfx('start');
+    if (slug === 'guess-the-imposter') {
+      navigation.navigate('GuessTheImposter');
+      return;
+    }
     navigation.navigate('PassAndPlay', { gameSlug: slug });
+  };
+
+  const openGameActions = (game) => {
+    if (!game) return;
+    playSfx('click');
+    setActionGame(game);
+  };
+
+  const handleActionOffline = () => {
+    const game = actionGame;
+    setActionGame(null);
+    if (!game) return;
+    handleOpenPassAndPlay(game.slug);
+  };
+
+  const handleActionOnline = () => {
+    const game = actionGame;
+    setActionGame(null);
+    if (!game) return;
+    navigation.navigate('OnlineMatchmaking', { game });
+  };
+
+  const handleActionCreateRoom = () => {
+    const game = actionGame;
+    setActionGame(null);
+    if (!game) return;
+    handleOpenCreateRoom(game);
   };
 
   const openDecider = (tab = 'teams') => {
@@ -167,7 +202,17 @@ export default function HomeScreen({ navigation }) {
 
   return (
     <Screen>
+      <AppBottomNav navigation={navigation} active="Home" />
       <ConfettiOverlay active={confettiActive} onFinished={() => setConfettiActive(false)} />
+      <GameActionModal
+        visible={Boolean(actionGame)}
+        game={actionGame}
+        supportsOffline={Boolean(actionGame && supportsPassAndPlay(actionGame))}
+        onClose={() => setActionGame(null)}
+        onOffline={handleActionOffline}
+        onOnline={handleActionOnline}
+        onCreateRoom={handleActionCreateRoom}
+      />
 
       {isCompactMobile ? (
         <View style={[styles.mobileContainer, height < 650 && styles.mobileContainerShort]}>
@@ -244,6 +289,7 @@ export default function HomeScreen({ navigation }) {
               </Text>
             </View>
             {featuredGame ? (
+              <Pressable onPress={() => openGameActions(featuredGame)}>
               <GlassCard glow="purple" style={styles.mobileFeaturedCard}>
                 <View style={styles.mobileFeaturedInfo}>
                   <Text numberOfLines={1} style={styles.mobileFeaturedName}>{featuredGame.name}</Text>
@@ -275,6 +321,7 @@ export default function HomeScreen({ navigation }) {
                   )}
                 </View>
               </GlassCard>
+              </Pressable>
             ) : (
               <View style={styles.mobileEmptyFeatured}>
                 {loadingGames ? (
@@ -308,7 +355,7 @@ export default function HomeScreen({ navigation }) {
               <Text style={styles.mobileLinkText}>HOW IT WORKS ↗</Text>
             </Pressable>
             {isAdmin && (
-              <Pressable onPress={() => navigation.navigate('AdminGames')}>
+              <Pressable onPress={() => navigation.navigate('AdminDashboard')}>
                 <Text style={styles.mobileLinkText}>ADMIN STUDIO ↗</Text>
               </Pressable>
             )}
@@ -437,6 +484,7 @@ export default function HomeScreen({ navigation }) {
               </Pressable>
             </View>
 
+            <Pressable onPress={() => openGameActions(featuredGame)}>
             <GlassCard glow="purple" style={styles.featuredGameCard}>
               <View style={styles.featuredTopRow}>
                 <View style={styles.featuredBadge}>
@@ -486,6 +534,7 @@ export default function HomeScreen({ navigation }) {
                 )}
               </View>
             </GlassCard>
+            </Pressable>
           </View>
         )}
 
@@ -561,11 +610,13 @@ export default function HomeScreen({ navigation }) {
               const emoji = emojis[index % emojis.length];
 
               return (
-                <GlassCard key={game.gameId || game._id || index} style={styles.gameRowCard}>
+                <Pressable
+                  key={game.gameId || game._id || index}
+                  onPress={() => openGameActions(game)}
+                >
+                <GlassCard style={styles.gameRowCard}>
                   <View style={styles.gameCardTop}>
-                    <View style={styles.gameAvatar}>
-                      <Text style={styles.gameAvatarEmoji}>{emoji}</Text>
-                    </View>
+                    <GameArtwork slug={game.slug} title={game.name} size={74} />
                     <View style={styles.gameDetails}>
                       <Text style={styles.gameName}>{game.name}</Text>
                       <Text numberOfLines={2} style={styles.gameDesc}>
@@ -603,6 +654,7 @@ export default function HomeScreen({ navigation }) {
                     </View>
                   </View>
                 </GlassCard>
+                </Pressable>
               );
             })}
           </View>
@@ -624,7 +676,7 @@ export default function HomeScreen({ navigation }) {
         {/* ADMIN PANEL SHORTCUT */}
         {isAdmin && (
           <Pressable
-            onPress={() => navigation.navigate('AdminGames')}
+            onPress={() => navigation.navigate('AdminDashboard')}
             style={({ pressed }) => [styles.adminCard, pressed && styles.cardPressed]}
           >
             <Text style={styles.adminIcon}>🛠️</Text>

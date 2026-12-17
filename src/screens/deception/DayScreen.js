@@ -19,10 +19,12 @@ import colors from '../../theme/colors';
 import spacing from '../../theme/spacing';
 import { useGame } from '../../context/GameContext';
 import { useAuth } from '../../context/AuthContext';
-import { getInvestigationResult, sendGameChatMessage, startVoting } from '../../api/deceptionApi';
+import { getInvestigationResult, sendGameChatMessage, startVoting, continueAfterNight } from '../../api/deceptionApi';
 import { getApiErrorMessage } from '../../api/apiUtils';
 import { useToast } from '../../context/ToastContext';
 import { playSfx } from '../../utils/soundEffects';
+import LeaveGameModal from '../../components/LeaveGameModal';
+import { leaveRoom } from '../../api/roomApi';
 
 export default function DayScreen({ navigation }) {
   const {
@@ -35,14 +37,16 @@ export default function DayScreen({ navigation }) {
     isHost,
     lastEvent,
     fetchGameState,
+    eliminatedUserId,
   } = useGame();
 
-  const { user } = useAuth();
+  const { user, activeRoomCode, setActiveRoomCode } = useAuth();
   const { showToast } = useToast();
 
   const [startingVoting, setStartingVoting] = useState(false);
   const [messages, setMessages] = useState([]);
   const [investigation, setInvestigation] = useState(null);
+  const [leaveVisible, setLeaveVisible] = useState(false);
 
   const safePlayers = Array.isArray(players) ? players : [];
   const currentUserId = user?.userId ?? user?.id ?? user?.userID ?? user?.user?.userId ?? null;
@@ -140,6 +144,19 @@ export default function DayScreen({ navigation }) {
 
   return (
     <Screen style={styles.screen}>
+      <LeaveGameModal
+        visible={leaveVisible}
+        onCancel={() => setLeaveVisible(false)}
+        onConfirm={async () => {
+          try {
+            if (activeRoomCode) await leaveRoom(activeRoomCode);
+            await setActiveRoomCode(null);
+            navigation.replace('Home');
+          } catch (error) {
+            showToast(getApiErrorMessage(error, 'Could not leave the match.'));
+          }
+        }}
+      />
       <View style={styles.mobileContainer}>
         {/* HUD */}
         <GameHud
@@ -151,7 +168,33 @@ export default function DayScreen({ navigation }) {
           avatarUrl={user?.avatarUrl}
           role={yourRole}
           observer={!isAlive}
+          onLeave={() => setLeaveVisible(true)}
         />
+
+        {gamePhase === 'NIGHT_RESULTS' && (
+          <GlassCard style={styles.nightResultCard}>
+            <Text style={styles.nightResultKicker}>NIGHT RESULTS</Text>
+            <Text style={styles.nightResultTitle}>
+              {eliminatedUserId
+                ? `${safePlayers.find((player) => String(player.userId) === String(eliminatedUserId))?.displayName || 'A player'} was eliminated`
+                : 'Nobody died'}
+            </Text>
+            {isHost && (
+              <GlassButton
+                title="CONTINUE TO DAY"
+                onPress={async () => {
+                  try {
+                    await continueAfterNight(sessionId);
+                    await fetchGameState(sessionId);
+                  } catch (error) {
+                    showToast(getApiErrorMessage(error, 'Could not continue.'));
+                  }
+                }}
+              />
+            )}
+            {!isHost && <Text style={styles.nightResultWait}>Waiting for the host to continue.</Text>}
+          </GlassCard>
+        )}
 
         {/* AMONG US EMERGENCY BANNER */}
         <View style={styles.emergencyBanner}>
@@ -232,6 +275,25 @@ export default function DayScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
+  nightResultCard: {
+    alignItems: 'center',
+    gap: 10,
+  },
+  nightResultKicker: {
+    color: colors.neonCyan,
+    fontFamily: 'Inter-Bold',
+    letterSpacing: 1,
+  },
+  nightResultTitle: {
+    color: colors.text,
+    fontFamily: 'Inter-ExtraBold',
+    fontSize: 22,
+    textAlign: 'center',
+  },
+  nightResultWait: {
+    color: colors.textSecondary,
+    textAlign: 'center',
+  },
   screen: {
     flex: 1,
   },

@@ -23,6 +23,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
     position: 'relative',
     overflow: 'hidden',
+    paddingBottom: 72,
   },
   ambientTopRight: {
     position: 'absolute',
@@ -31,7 +32,7 @@ const styles = StyleSheet.create({
     width: 240,
     height: 240,
     borderRadius: 120,
-    backgroundColor: 'rgba(139, 92, 246, 0.08)',
+    backgroundColor: 'rgba(155, 114, 242, 0.10)',
   },
   ambientBottomLeft: {
     position: 'absolute',

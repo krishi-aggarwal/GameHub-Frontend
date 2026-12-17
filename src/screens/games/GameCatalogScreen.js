@@ -26,6 +26,9 @@ import {
   matchesGameCategory,
   supportsPassAndPlay,
 } from '../../utils/gameCatalog';
+import GameActionModal from '../../components/GameActionModal';
+import AppBottomNav from '../../components/AppBottomNav';
+import GameArtwork from '../../components/GameArtwork';
 
 const CATEGORIES = [
   { id: 'ALL', label: '✦ All Games', icon: '🎮' },
@@ -42,6 +45,7 @@ export default function GameCatalogScreen({ navigation }) {
   const [loading, setLoading] = useState(true);
   const [activeCategory, setActiveCategory] = useState('ALL');
   const [search, setSearch] = useState('');
+  const [actionGame, setActionGame] = useState(null);
 
   const loadGames = useCallback(async () => {
     try {
@@ -90,11 +94,37 @@ export default function GameCatalogScreen({ navigation }) {
 
   const handlePassAndPlay = (slug = 'deception-around-us') => {
     playSfx('click');
+    if (slug === 'guess-the-imposter') {
+      navigation.navigate('GuessTheImposter');
+      return;
+    }
     navigation.navigate('PassAndPlay', { gameSlug: slug });
   };
 
   return (
     <Screen>
+      <AppBottomNav navigation={navigation} active="GameCatalog" />
+      <GameActionModal
+        visible={Boolean(actionGame)}
+        game={actionGame}
+        supportsOffline={Boolean(actionGame && supportsPassAndPlay(actionGame))}
+        onClose={() => setActionGame(null)}
+        onOffline={() => {
+          const game = actionGame;
+          setActionGame(null);
+          if (game) handlePassAndPlay(game.slug);
+        }}
+        onOnline={() => {
+          const game = actionGame;
+          setActionGame(null);
+          if (game) navigation.navigate('OnlineMatchmaking', { game });
+        }}
+        onCreateRoom={() => {
+          const game = actionGame;
+          setActionGame(null);
+          if (game) handleCreateRoom(game);
+        }}
+      />
       <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
         {/* TOP BAR */}
         <View style={styles.topBar}>
@@ -181,11 +211,22 @@ export default function GameCatalogScreen({ navigation }) {
               const isDeception = isSocialDeductionGame(game);
 
               return (
-                <GlassCard
+                <Pressable
                   key={game.gameId || game._id || index}
+                  onPress={() => setActionGame(game)}
+                >
+                <GlassCard
                   glow={isDeception ? 'purple' : 'cyan'}
                   style={styles.card}
                 >
+                  <View style={styles.catalogArtworkRow}>
+                    <GameArtwork slug={game.slug} title={game.name} size={96} />
+                    <View style={styles.catalogArtworkCopy}>
+                      <Text style={styles.gameCategory}>
+                        {String(game.gameType || game.type || 'PARTY').replace(/_/g, ' ')}
+                      </Text>
+                    </View>
+                  </View>
                   <View style={styles.cardHeader}>
                     <View style={styles.cardStatusBadge}>
                       <View style={[styles.statusDot, isActive ? styles.dotActive : styles.dotInactive]} />
@@ -256,6 +297,7 @@ export default function GameCatalogScreen({ navigation }) {
                     )}
                   </View>
                 </GlassCard>
+                </Pressable>
               );
             })}
           </View>
@@ -279,6 +321,15 @@ export default function GameCatalogScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
+  catalogArtworkRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginBottom: 10,
+  },
+  catalogArtworkCopy: {
+    flex: 1,
+  },
   container: {
     paddingHorizontal: 16,
     paddingTop: 12,
@@ -296,13 +347,14 @@ const styles = StyleSheet.create({
   backBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingVertical: 6,
-    paddingHorizontal: 8,
+    gap: 8,
+    minHeight: 44,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
   },
   backArrow: {
     color: colors.neonCyan,
-    fontSize: 22,
+    fontSize: 32,
     fontWeight: '800',
   },
   backLabel: {
